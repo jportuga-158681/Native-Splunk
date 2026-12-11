@@ -96,10 +96,89 @@
             },
             "title": "Time range",
             "type": "input.timerange"
+        },
+        "input_fc_follow_up_owner": {
+            "type": "input.dropdown",
+            "title": "Assigned to",
+            "dataSources": {
+                "primary": "ds_follow_up_owners"
+            },
+            "context": {
+                "formattedConfig": {
+                    "number": {
+                        "prefix": ""
+                    }
+                },
+                "formattedStatics": ">statics | formatByType(formattedConfig)",
+                "label": ">primary | seriesByName(\"owner\") | renameSeries(\"label\") | formatByType(formattedConfig)",
+                "statics": [
+                    [
+                        "All users"
+                    ],
+                    [
+                        "*"
+                    ]
+                ],
+                "value": ">primary | seriesByName(\"owner_value\") | renameSeries(\"value\") | formatByType(formattedConfig)"
+            },
+            "options": {
+                "defaultValue": "*",
+                "items": ">frame(label, value) | prepend(formattedStatics) | objects()",
+                "token": "fc_follow_up_owner"
+            }
+        },
+        "input_fc_closed_owner": {
+            "type": "input.dropdown",
+            "title": "Assigned to",
+            "dataSources": {
+                "primary": "ds_closed_owners"
+            },
+            "context": {
+                "formattedConfig": {
+                    "number": {
+                        "prefix": ""
+                    }
+                },
+                "formattedStatics": ">statics | formatByType(formattedConfig)",
+                "label": ">primary | seriesByName(\"owner\") | renameSeries(\"label\") | formatByType(formattedConfig)",
+                "statics": [
+                    [
+                        "All users"
+                    ],
+                    [
+                        "*"
+                    ]
+                ],
+                "value": ">primary | seriesByName(\"owner_value\") | renameSeries(\"value\") | formatByType(formattedConfig)"
+            },
+            "options": {
+                "defaultValue": "*",
+                "items": ">frame(label, value) | prepend(formattedStatics) | objects()",
+                "token": "fc_closed_owner"
+            }
+        },
+        "input_fc_time_13": {
+            "options": {
+                "backgroundColor": "#FFFFFF",
+                "defaultValue": "0,now",
+                "token": "fc_closed_onset"
+            },
+            "title": "Time range",
+            "type": "input.timerange"
         }
     },
     "defaults": {
-        "dataSources": {}
+        "dataSources": {},
+        "tokens": {
+            "default": {
+                "fc_operator_actor": {
+                    "value": "*"
+                },
+                "fc_operator_step": {
+                    "value": "*"
+                }
+            }
+        }
     },
     "visualizations": {
         "viz_10_company": {
@@ -396,7 +475,7 @@
                 "backgroundColor": "transparent",
                 "fontColor": "#DAEBE9",
                 "fontSize": "default",
-                "markdown": "Investigations needing follow-up and closure exceptions. The time range filters by anomaly onset."
+                "markdown": "Track assigned, unacknowledged cases and closed investigations with active conditions. Time range filters by anomaly onset."
             },
             "type": "splunk.markdown"
         },
@@ -432,12 +511,12 @@
                 "backgroundColor": "#FFFFFF",
                 "majorColor": "#102B34",
                 "majorFontSize": 36,
-                "majorValue": "> primary | seriesByName(\"unassigned\") | lastPoint()",
-                "majorValueField": "unassigned",
+                "majorValue": "> primary | seriesByName(\"assigned\") | lastPoint()",
+                "majorValueField": "assigned",
                 "showSparkline": false,
                 "showTrendIndicator": false
             },
-            "title": "Unassigned",
+            "title": "Assigned and unacknowledged",
             "type": "splunk.singlevalue"
         },
         "viz_11_metric2": {
@@ -461,7 +540,7 @@
                 "backgroundColor": "transparent",
                 "fontColor": "#102B34",
                 "fontSize": "default",
-                "markdown": "[**Open in ND ↗**](/anomalies) to assign an owner or update verification status. Match the fabric, anomaly, and onset. For acknowledged cases, select **Acknowledged** in ND."
+                "markdown": "[**Open in ND ↗**](/anomalies) to investigate or update verification status. Match the fabric, anomaly, and onset."
             },
             "type": "splunk.markdown"
         },
@@ -469,19 +548,10 @@
             "dataSources": {
                 "primary": "ds_triage_follow_up"
             },
-            "description": "Includes acknowledged active anomalies, cleared investigations awaiting closure, and records without enough data to determine the acknowledgement deadline.",
+            "description": "Includes assigned cases awaiting closure, even when the condition has already cleared.",
             "options": {
                 "backgroundColor": "#FFFFFF",
                 "columnFormat": {
-                    "Ack SLA": {
-                        "width": 110
-                    },
-                    "Ack target (min)": {
-                        "width": 115
-                    },
-                    "Acknowledgement": {
-                        "width": 130
-                    },
                     "Age (min)": {
                         "width": 86
                     },
@@ -524,7 +594,7 @@
                     "headerColor": "#102B34"
                 }
             },
-            "title": "Investigations needing follow-up",
+            "title": "Assigned and unacknowledged",
             "type": "splunk.table"
         },
         "viz_11_title": {
@@ -703,7 +773,7 @@
                 "backgroundColor": "transparent",
                 "fontColor": "#DAEBE9",
                 "fontSize": "default",
-                "markdown": "Unacknowledged major and critical anomalies. The time range filters by anomaly onset."
+                "markdown": "Acknowledge or assign each active Critical or Major anomaly. Time range filters by anomaly onset."
             },
             "type": "splunk.markdown"
         },
@@ -728,7 +798,7 @@
                 "showSparkline": false,
                 "showTrendIndicator": false
             },
-            "title": "Within ack SLA",
+            "title": "Within action SLA",
             "type": "splunk.singlevalue"
         },
         "viz_1_metric1": {
@@ -744,7 +814,7 @@
                 "showSparkline": false,
                 "showTrendIndicator": false
             },
-            "title": "Ack SLA breaches",
+            "title": "Action SLA breaches",
             "type": "splunk.singlevalue"
         },
         "viz_1_metric2": {
@@ -755,25 +825,23 @@
                 "backgroundColor": "#FFFFFF",
                 "majorColor": "#102B34",
                 "majorFontSize": 36,
-                "majorValue": "> primary | seriesByName(\"unassigned\") | lastPoint()",
-                "majorValueField": "unassigned",
+                "majorValue": "> primary | seriesByName(\"due_soon\") | lastPoint()",
+                "majorValueField": "due_soon",
                 "showSparkline": false,
                 "showTrendIndicator": false
             },
-            "title": "Unassigned awaiting ack",
-            "type": "splunk.singlevalue"
+            "title": "Approaching SLA",
+            "type": "splunk.singlevalue",
+            "description": "Within SLA and at least 5 minutes old for Critical or 10 minutes for Major."
         },
         "viz_1_overdue": {
             "dataSources": {
                 "primary": "ds_triage_overdue"
             },
-            "description": "Active anomalies at or beyond their acknowledgement deadline. Critical anomalies appear first.",
+            "description": "Still unacknowledged and unassigned at the action deadline. Critical anomalies appear first.",
             "options": {
                 "backgroundColor": "#FFFFFF",
                 "columnFormat": {
-                    "Ack target (min)": {
-                        "width": 115
-                    },
                     "Age (min)": {
                         "width": 86
                     },
@@ -782,9 +850,6 @@
                     },
                     "Anomaly ID": {
                         "width": 155
-                    },
-                    "Assigned to": {
-                        "width": 135
                     },
                     "Details": {
                         "width": 220
@@ -803,6 +868,9 @@
                     },
                     "Verification": {
                         "width": 108
+                    },
+                    "Action SLA (min)": {
+                        "width": 115
                     }
                 },
                 "count": 50,
@@ -813,7 +881,7 @@
                     "headerColor": "#102B34"
                 }
             },
-            "title": "Unacknowledged · SLA breached",
+            "title": "Awaiting action · Past SLA",
             "type": "splunk.table"
         },
         "viz_1_report": {
@@ -830,7 +898,7 @@
                 "backgroundColor": "#DDF5EC",
                 "fontColor": "#102B34",
                 "fontSize": "default",
-                "markdown": "**Ack SLA**\n- Critical  15 min\n- Major    30 min"
+                "markdown": "**Action SLA**\n\nCritical 10 min · Major 20 min"
             },
             "type": "splunk.markdown"
         },
@@ -838,13 +906,10 @@
             "dataSources": {
                 "primary": "ds_table_1"
             },
-            "description": "Active anomalies with time remaining to acknowledge. Closest deadlines appear first.",
+            "description": "Closest deadlines first. Approaching SLA starts at 5 min for Critical and 10 min for Major.",
             "options": {
                 "backgroundColor": "#FFFFFF",
                 "columnFormat": {
-                    "Ack target (min)": {
-                        "width": 115
-                    },
                     "Age (min)": {
                         "width": 86
                     },
@@ -853,9 +918,6 @@
                     },
                     "Anomaly ID": {
                         "width": 155
-                    },
-                    "Assigned to": {
-                        "width": 135
                     },
                     "Details": {
                         "width": 220
@@ -874,6 +936,12 @@
                     },
                     "Verification": {
                         "width": 108
+                    },
+                    "Action SLA (min)": {
+                        "width": 115
+                    },
+                    "SLA status": {
+                        "width": 135
                     }
                 },
                 "count": 8,
@@ -884,7 +952,7 @@
                     "headerColor": "#102B34"
                 }
             },
-            "title": "Unacknowledged · Within SLA",
+            "title": "Awaiting action · Within SLA",
             "type": "splunk.table"
         },
         "viz_1_title": {
@@ -1901,6 +1969,99 @@
                 "markdown": "# Incident Bursts & Blast Radius"
             },
             "type": "splunk.markdown"
+        },
+        "viz_13_head": {
+            "options": {
+                "fillColor": "#102B34",
+                "rx": 14,
+                "strokeOpacity": 0
+            },
+            "type": "splunk.rectangle"
+        },
+        "viz_13_logo": {
+            "options": {
+                "preserveAspectRatio": true,
+                "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFAAAABQBAMAAAB8P++eAAAAMFBMVEW48NwPKjPC/OcAAACNvbGx9ei689/v/fl///+Swra6898cOUBSeHZ1oZmqqqqq/6p9sKN6AAAAEHRSTlP+//4A/xipDAL/T////wMDpHHzyQAAAlJJREFUeNrtl89rE0EUx787s0kajcIcBAm6hmUVQYtIDiKhGnsqSkvw4CmHIN4ELz148dizh+IfECR/wAY9Fq1iEUHwB61GkWTVll60WZvmIFl3PSTZbu1k54EeBH2n2eEz35l5782bWS0PYKkw4VYht6R2slwDoANghdmyMYKDZ5yp5RyAZ6FPX7q14Y4CA/dr8f05B1oepXtfmogz88JKDzybaIw/iOXQ7lrFho7z7xQc8KFlgWd98VAFBtZ6wA9tLrsqEO2pMX52/1Mlh2Dru/b5iK8GkTP4k4RLADfz7BVItg8lGphgl2ngUbZIAz38tz9iWtiwK/3GHj/lgL1w+p/Vjzd+AUU4lmccjK8Ov04PDgobduwoAKy2a+oQrER7TxRHgwpBOSgRlIO1OPcIIHPTBgBvUQAI5mwAwIIEHEsDAHynXgHaZr+/KQF5xgnbgUtZI4B0jgj2QARj3ZOIA/XodOtExR91IUR9XpGPIpJXUVf91mb+VjDqx36aLahB73ZMlHZEJrXtO05aYxXo3o2JTDRxsXeVoGgD6AohoqEP15IGWHKQ/88722O+tWIU39hEh/vXqZGRSMqrmURSXs0kkqEf79jwItddujBo7CopJuBHsp8NC0Dz3766rtKwY6xIPIQ8aJBAF8kc6fhX2Cna1B36I+7T8bcE8IDOMx3Cc4+VUsw/PKkWtF47DNaGct+sNQmGR2tKSWsmA4bezLIZz5kTazYYcH96LpY0p1YKgJYHmD9bNpxR6zMuPhv8VCBYunbl4MtRb9atXvkxgJ+MsaCwSmPC9wAAAABJRU5ErkJggg==",
+                "title": "Fake Company, Ltd FC logo"
+            },
+            "type": "splunk.image"
+        },
+        "viz_13_company": {
+            "options": {
+                "backgroundColor": "transparent",
+                "fontColor": "#B9F1DD",
+                "fontSize": "default",
+                "markdown": "**Fake Company, Ltd**"
+            },
+            "type": "splunk.markdown"
+        },
+        "viz_13_title": {
+            "options": {
+                "backgroundColor": "transparent",
+                "fontColor": "#FFFFFF",
+                "fontSize": "large",
+                "markdown": "# Closed & Cleared"
+            },
+            "type": "splunk.markdown"
+        },
+        "viz_13_intro": {
+            "options": {
+                "backgroundColor": "transparent",
+                "fontColor": "#DAEBE9",
+                "fontSize": "default",
+                "markdown": "Cases marked Closed in Nexus Dashboard where the condition has cleared. Time range filters by anomaly onset."
+            },
+            "type": "splunk.markdown"
+        },
+        "viz_13_table": {
+            "dataSources": {
+                "primary": "ds_closed_cleared_cases"
+            },
+            "description": "Combines Nexus Dashboard anomaly events with matching closure and assignment audit entries. All users includes cases without a recorded assignee.",
+            "options": {
+                "backgroundColor": "#FFFFFF",
+                "columnFormat": {
+                    "Severity": {
+                        "width": 78
+                    },
+                    "Anomaly": {
+                        "width": 165
+                    },
+                    "Fabric": {
+                        "width": 108
+                    },
+                    "Assigned to": {
+                        "width": 120
+                    },
+                    "Onset": {
+                        "width": 150
+                    },
+                    "Cleared at": {
+                        "width": 150
+                    },
+                    "Outcome comment": {
+                        "width": 165
+                    },
+                    "Anomaly ID": {
+                        "width": 135
+                    },
+                    "Last event": {
+                        "width": 150
+                    },
+                    "Details": {
+                        "width": 142
+                    }
+                },
+                "count": 12,
+                "fontSize": "small",
+                "headerVisibility": "fixed",
+                "tableFormat": {
+                    "headerBackgroundColor": "#DDF5EC",
+                    "headerColor": "#102B34"
+                }
+            },
+            "title": "Closed and cleared cases",
+            "type": "splunk.table"
         }
     },
     "dataSources": {
@@ -1994,9 +2155,9 @@
             "type": "ds.search"
         },
         "ds_report_1": {
-            "name": "Current acknowledgement queue by onset",
+            "name": "Current anomalies awaiting triage by onset",
             "options": {
-                "query": "index=cisco_nd alertType=anomaly anomalyId=*\n| eval fabric_key=coalesce(lower(trim(fabricName)),\"(no fabric)\")\n| eval onset_text=coalesce(startTs,startTimestamp,startDate), onset_epoch=tonumber(coalesce(epochStartTs,epochStartTimestamp))\n| eval onset_text=replace(replace(onset_text,\"Z$\",\"+0000\"),\"(?<=[+-][0-9]{2}):(?=[0-9]{2}$)\",\"\")\n| eval onset_epoch=if(onset_epoch>=100000000000,onset_epoch/1000,onset_epoch)\n| eval onset=coalesce(if(onset_epoch>0,onset_epoch,null()),strptime(onset_text,\"%Y-%m-%dT%H:%M:%S.%N%z\"),strptime(onset_text,\"%Y-%m-%dT%H:%M:%S%z\"))\n| eval occurrence_onset=coalesce(tostring(onset),onset_text,\"(unknown)\"),\n    ack_value=lower(trim(tostring(acknowledged))),\n    clear_value=lower(trim(tostring(cleared))),\n    verification_value=upper(replace(trim(coalesce(verificationStatus,verification_status)),\"[[:space:]-]+\",\"_\")),\n    assignee_text=trim(assignee)\n| eval ack_state=case(in(ack_value,\"true\",\"1\"),\"Acknowledged\",in(ack_value,\"false\",\"0\"),\"Unacknowledged\",true(),\"Unknown\"),\n    detection_state=case(in(clear_value,\"true\",\"1\"),\"Cleared\",in(clear_value,\"false\",\"0\"),\"Active\",true(),\"Unknown\"),\n    verification_state=case(verification_value=\"NEW\",\"New\",verification_value=\"IN_PROGRESS\",\"In Progress\",\n        verification_value=\"CLOSED\",\"Closed\",true(),\"Unknown\"),\n    owner_missing=if(isnull(assignee_text) OR len(assignee_text)=0 OR in(lower(assignee_text),\"unassigned\",\"(unassigned)\",\"none\",\"null\"),1,0)\n| eval state_tiebreak=if(detection_state=\"Cleared\",16,0)\n    + case(verification_state=\"Closed\",8,verification_state=\"In Progress\",4,verification_state=\"New\",2,true(),0)\n    + if(ack_state=\"Acknowledged\",1,0)\n| dedup fabric_key anomalyId occurrence_onset sortby -_time -_indextime -state_tiebreak\n| eval severity_label=case(in(lower(trim(tostring(severity))),\"5\",\"critical\"),\"Critical\",in(lower(trim(tostring(severity))),\"4\",\"major\"),\"Major\")\n| where isnotnull(severity_label)\n| eval queue_type=case(verification_state=\"Closed\" AND detection_state=\"Active\",\"exception\",\n    verification_state!=\"Closed\" AND detection_state=\"Active\",\"triage\",\n    verification_state=\"In Progress\" AND detection_state=\"Cleared\",\"triage\")\n| where isnotnull(queue_type)\n| eval age_seconds=now()-onset, sla_min=if(severity_label=\"Critical\",15,30)\n| eval overdue_ack=if(queue_type=\"triage\" AND detection_state=\"Active\" AND ack_state=\"Unacknowledged\"\n    AND age_seconds>=sla_min*60,1,0),\n    owner=if(owner_missing=1,\"Unassigned\",assignee_text),\n    anomaly=coalesce(mnemonicTitle,title,anomalyId)\n| eval sla_status=case(queue_type=\"exception\" OR detection_state=\"Cleared\",\"—\",\n    ack_state=\"Acknowledged\",\"Acknowledged\",ack_state=\"Unknown\" OR isnull(onset) OR age_seconds<0,\"Unknown\",\n    overdue_ack=1,\"Overdue\",true(),\"Within target\"),\n    age_min=if(age_seconds>=0,round(age_seconds/60,1),null()),\n    onset_display=strftime(onset,\"%Y-%m-%d %H:%M:%S %Z\"),\n    last_event=strftime(_time,\"%Y-%m-%d %H:%M:%S %Z\")\n| eval queue_view=case(queue_type=\"exception\",\"exception\",\n    sla_status=\"Within target\",\"within_sla\",sla_status=\"Overdue\",\"overdue\",true(),\"follow_up\"),\n    sla_delta_min=(age_seconds-sla_min*60)/60,\n    severity_rank=if(severity_label=\"Critical\",0,1)\n| where in(queue_view,\"within_sla\",\"overdue\")\n| eval range_start_spec=replace(trim($fc_triage_onset.earliest|s$),\"^rt\",\"\"),\n    range_end_spec=replace(trim($fc_triage_onset.latest|s$),\"^rt\",\"\"), range_now=now()\n| eval range_start=case(\n    in(range_start_spec,\"\",\"0\"),0,\n    range_start_spec=\"now\",range_now,\n    true(),coalesce(tonumber(range_start_spec),relative_time(range_now,range_start_spec))),\n    range_end=case(\n    in(range_end_spec,\"\",\"0\",\"now\"),range_now,\n    true(),coalesce(tonumber(range_end_spec),relative_time(range_now,range_end_spec)))\n| where (isnotnull(onset) AND onset>=range_start AND onset<range_end)\n    OR (isnull(onset) AND range_start=0 AND in(range_end_spec,\"\",\"0\",\"now\"))\n| table queue_view owner_missing verification_state detection_state owner ack_state sla_status severity_label\n    severity_rank anomaly fabricName age_min sla_min sla_delta_min onset_display last_event anomalyId description",
+                "query": "index=cisco_nd alertType=anomaly anomalyId=*\n| eval fabric_key=coalesce(lower(trim(fabricName)),\"(no fabric)\")\n| eval onset_text=coalesce(startTs,startTimestamp,startDate), onset_epoch=tonumber(coalesce(epochStartTs,epochStartTimestamp))\n| eval onset_text=replace(replace(onset_text,\"Z$\",\"+0000\"),\"(?<=[+-][0-9]{2}):(?=[0-9]{2}$)\",\"\")\n| eval onset_epoch=if(onset_epoch>=100000000000,onset_epoch/1000,onset_epoch)\n| eval onset=coalesce(if(onset_epoch>0,onset_epoch,null()),strptime(onset_text,\"%Y-%m-%dT%H:%M:%S.%N%z\"),strptime(onset_text,\"%Y-%m-%dT%H:%M:%S%z\"))\n| eval occurrence_onset=coalesce(tostring(onset),onset_text,\"(unknown)\"),\n    ack_value=lower(trim(tostring(acknowledged))),\n    clear_value=lower(trim(tostring(cleared))),\n    verification_value=upper(replace(trim(coalesce(verificationStatus,verification_status)),\"[[:space:]-]+\",\"_\")),\n    assignee_text=trim(assignee)\n| eval ack_state=case(in(ack_value,\"true\",\"1\"),\"Acknowledged\",in(ack_value,\"false\",\"0\"),\"Unacknowledged\",true(),\"Unknown\"),\n    detection_state=case(in(clear_value,\"true\",\"1\"),\"Cleared\",in(clear_value,\"false\",\"0\"),\"Active\",true(),\"Unknown\"),\n    verification_state=case(verification_value=\"NEW\",\"New\",verification_value=\"IN_PROGRESS\",\"In Progress\",\n        verification_value=\"CLOSED\",\"Closed\",true(),\"Unknown\"),\n    owner_missing=if(isnull(assignee_text) OR len(assignee_text)=0 OR in(lower(assignee_text),\"unassigned\",\"(unassigned)\",\"none\",\"null\"),1,0)\n| eval state_tiebreak=if(detection_state=\"Cleared\",16,0)\n    + case(verification_state=\"Closed\",8,verification_state=\"In Progress\",4,verification_state=\"New\",2,true(),0)\n    + if(ack_state=\"Acknowledged\",1,0)\n| dedup fabric_key anomalyId occurrence_onset sortby -_time -_indextime -state_tiebreak\n| eval severity_key=lower(trim(tostring(severity))),\n    owner=if(owner_missing=1,\"Unassigned\",assignee_text),\n    anomaly=coalesce(mnemonicTitle,title,anomalyId),\n    age_seconds=now()-onset,\n    onset_display=strftime(onset,\"%Y-%m-%d %H:%M:%S %Z\"),\n    last_event=strftime(_time,\"%Y-%m-%d %H:%M:%S %Z\")\n| eval severity_label=case(in(severity_key,\"5\",\"critical\"),\"Critical\",in(severity_key,\"4\",\"major\"),\"Major\",\n    severity_key=\"minor\",\"Minor\",severity_key=\"warning\",\"Warning\",true(),coalesce(severity_key,\"Unknown\")),\n    age_min=if(age_seconds>=0,round(age_seconds/60,1),null())\n| eval severity_rank=case(severity_label=\"Critical\",0,severity_label=\"Major\",1,severity_label=\"Minor\",2,\n    severity_label=\"Warning\",3,true(),4)\n| where detection_state=\"Active\" AND ack_state=\"Unacknowledged\" AND owner_missing=1\n    AND verification_state!=\"Closed\" AND in(severity_label,\"Critical\",\"Major\") AND age_seconds>=0\n| eval range_start_spec=replace(trim($fc_triage_onset.earliest|s$),\"^rt\",\"\"),\n    range_end_spec=replace(trim($fc_triage_onset.latest|s$),\"^rt\",\"\"), range_now=now()\n| eval range_start=case(\n    in(range_start_spec,\"\",\"0\"),0,\n    range_start_spec=\"now\",range_now,\n    true(),coalesce(tonumber(range_start_spec),relative_time(range_now,range_start_spec))),\n    range_end=case(\n    in(range_end_spec,\"\",\"0\",\"now\"),range_now,\n    true(),coalesce(tonumber(range_end_spec),relative_time(range_now,range_end_spec)))\n| where (isnotnull(onset) AND onset>=range_start AND onset<range_end)\n    OR (isnull(onset) AND range_start=0 AND in(range_end_spec,\"\",\"0\",\"now\"))\n| eval sla_min=if(severity_label=\"Critical\",10,20), warning_min=if(severity_label=\"Critical\",5,10)\n| eval sla_delta_min=(age_seconds-sla_min*60)/60,\n    queue_view=if(age_seconds>=sla_min*60,\"overdue\",\"within_sla\"),\n    due_soon=if(age_seconds>=warning_min*60 AND age_seconds<sla_min*60,1,0)\n| eval sla_status=if(due_soon=1,\"Approaching SLA\",\"Within SLA\")\n| table queue_view due_soon sla_status severity_label severity_rank anomaly fabricName age_min sla_min\n    sla_delta_min verification_state onset_display anomalyId description",
                 "queryParameters": {
                     "earliest": "0",
                     "latest": "now"
@@ -2016,9 +2177,9 @@
             "type": "ds.search"
         },
         "ds_report_11": {
-            "name": "Current investigations by onset",
+            "name": "Assigned investigations and closed active anomalies by onset",
             "options": {
-                "query": "index=cisco_nd alertType=anomaly anomalyId=*\n| eval fabric_key=coalesce(lower(trim(fabricName)),\"(no fabric)\")\n| eval onset_text=coalesce(startTs,startTimestamp,startDate), onset_epoch=tonumber(coalesce(epochStartTs,epochStartTimestamp))\n| eval onset_text=replace(replace(onset_text,\"Z$\",\"+0000\"),\"(?<=[+-][0-9]{2}):(?=[0-9]{2}$)\",\"\")\n| eval onset_epoch=if(onset_epoch>=100000000000,onset_epoch/1000,onset_epoch)\n| eval onset=coalesce(if(onset_epoch>0,onset_epoch,null()),strptime(onset_text,\"%Y-%m-%dT%H:%M:%S.%N%z\"),strptime(onset_text,\"%Y-%m-%dT%H:%M:%S%z\"))\n| eval occurrence_onset=coalesce(tostring(onset),onset_text,\"(unknown)\"),\n    ack_value=lower(trim(tostring(acknowledged))),\n    clear_value=lower(trim(tostring(cleared))),\n    verification_value=upper(replace(trim(coalesce(verificationStatus,verification_status)),\"[[:space:]-]+\",\"_\")),\n    assignee_text=trim(assignee)\n| eval ack_state=case(in(ack_value,\"true\",\"1\"),\"Acknowledged\",in(ack_value,\"false\",\"0\"),\"Unacknowledged\",true(),\"Unknown\"),\n    detection_state=case(in(clear_value,\"true\",\"1\"),\"Cleared\",in(clear_value,\"false\",\"0\"),\"Active\",true(),\"Unknown\"),\n    verification_state=case(verification_value=\"NEW\",\"New\",verification_value=\"IN_PROGRESS\",\"In Progress\",\n        verification_value=\"CLOSED\",\"Closed\",true(),\"Unknown\"),\n    owner_missing=if(isnull(assignee_text) OR len(assignee_text)=0 OR in(lower(assignee_text),\"unassigned\",\"(unassigned)\",\"none\",\"null\"),1,0)\n| eval state_tiebreak=if(detection_state=\"Cleared\",16,0)\n    + case(verification_state=\"Closed\",8,verification_state=\"In Progress\",4,verification_state=\"New\",2,true(),0)\n    + if(ack_state=\"Acknowledged\",1,0)\n| dedup fabric_key anomalyId occurrence_onset sortby -_time -_indextime -state_tiebreak\n| eval severity_label=case(in(lower(trim(tostring(severity))),\"5\",\"critical\"),\"Critical\",in(lower(trim(tostring(severity))),\"4\",\"major\"),\"Major\")\n| where isnotnull(severity_label)\n| eval queue_type=case(verification_state=\"Closed\" AND detection_state=\"Active\",\"exception\",\n    verification_state!=\"Closed\" AND detection_state=\"Active\",\"triage\",\n    verification_state=\"In Progress\" AND detection_state=\"Cleared\",\"triage\")\n| where isnotnull(queue_type)\n| eval age_seconds=now()-onset, sla_min=if(severity_label=\"Critical\",15,30)\n| eval overdue_ack=if(queue_type=\"triage\" AND detection_state=\"Active\" AND ack_state=\"Unacknowledged\"\n    AND age_seconds>=sla_min*60,1,0),\n    owner=if(owner_missing=1,\"Unassigned\",assignee_text),\n    anomaly=coalesce(mnemonicTitle,title,anomalyId)\n| eval sla_status=case(queue_type=\"exception\" OR detection_state=\"Cleared\",\"—\",\n    ack_state=\"Acknowledged\",\"Acknowledged\",ack_state=\"Unknown\" OR isnull(onset) OR age_seconds<0,\"Unknown\",\n    overdue_ack=1,\"Overdue\",true(),\"Within target\"),\n    age_min=if(age_seconds>=0,round(age_seconds/60,1),null()),\n    onset_display=strftime(onset,\"%Y-%m-%d %H:%M:%S %Z\"),\n    last_event=strftime(_time,\"%Y-%m-%d %H:%M:%S %Z\")\n| eval queue_view=case(queue_type=\"exception\",\"exception\",\n    sla_status=\"Within target\",\"within_sla\",sla_status=\"Overdue\",\"overdue\",true(),\"follow_up\"),\n    sla_delta_min=(age_seconds-sla_min*60)/60,\n    severity_rank=if(severity_label=\"Critical\",0,1)\n| where in(queue_view,\"follow_up\",\"exception\")\n| eval range_start_spec=replace(trim($fc_follow_up_onset.earliest|s$),\"^rt\",\"\"),\n    range_end_spec=replace(trim($fc_follow_up_onset.latest|s$),\"^rt\",\"\"), range_now=now()\n| eval range_start=case(\n    in(range_start_spec,\"\",\"0\"),0,\n    range_start_spec=\"now\",range_now,\n    true(),coalesce(tonumber(range_start_spec),relative_time(range_now,range_start_spec))),\n    range_end=case(\n    in(range_end_spec,\"\",\"0\",\"now\"),range_now,\n    true(),coalesce(tonumber(range_end_spec),relative_time(range_now,range_end_spec)))\n| where (isnotnull(onset) AND onset>=range_start AND onset<range_end)\n    OR (isnull(onset) AND range_start=0 AND in(range_end_spec,\"\",\"0\",\"now\"))\n| table queue_view owner_missing verification_state detection_state owner ack_state sla_status severity_label\n    severity_rank anomaly fabricName age_min sla_min sla_delta_min onset_display last_event anomalyId description",
+                "query": "index=cisco_nd alertType=anomaly anomalyId=*\n| eval fabric_key=coalesce(lower(trim(fabricName)),\"(no fabric)\")\n| eval onset_text=coalesce(startTs,startTimestamp,startDate), onset_epoch=tonumber(coalesce(epochStartTs,epochStartTimestamp))\n| eval onset_text=replace(replace(onset_text,\"Z$\",\"+0000\"),\"(?<=[+-][0-9]{2}):(?=[0-9]{2}$)\",\"\")\n| eval onset_epoch=if(onset_epoch>=100000000000,onset_epoch/1000,onset_epoch)\n| eval onset=coalesce(if(onset_epoch>0,onset_epoch,null()),strptime(onset_text,\"%Y-%m-%dT%H:%M:%S.%N%z\"),strptime(onset_text,\"%Y-%m-%dT%H:%M:%S%z\"))\n| eval occurrence_onset=coalesce(tostring(onset),onset_text,\"(unknown)\"),\n    ack_value=lower(trim(tostring(acknowledged))),\n    clear_value=lower(trim(tostring(cleared))),\n    verification_value=upper(replace(trim(coalesce(verificationStatus,verification_status)),\"[[:space:]-]+\",\"_\")),\n    assignee_text=trim(assignee)\n| eval ack_state=case(in(ack_value,\"true\",\"1\"),\"Acknowledged\",in(ack_value,\"false\",\"0\"),\"Unacknowledged\",true(),\"Unknown\"),\n    detection_state=case(in(clear_value,\"true\",\"1\"),\"Cleared\",in(clear_value,\"false\",\"0\"),\"Active\",true(),\"Unknown\"),\n    verification_state=case(verification_value=\"NEW\",\"New\",verification_value=\"IN_PROGRESS\",\"In Progress\",\n        verification_value=\"CLOSED\",\"Closed\",true(),\"Unknown\"),\n    owner_missing=if(isnull(assignee_text) OR len(assignee_text)=0 OR in(lower(assignee_text),\"unassigned\",\"(unassigned)\",\"none\",\"null\"),1,0)\n| eval state_tiebreak=if(detection_state=\"Cleared\",16,0)\n    + case(verification_state=\"Closed\",8,verification_state=\"In Progress\",4,verification_state=\"New\",2,true(),0)\n    + if(ack_state=\"Acknowledged\",1,0)\n| dedup fabric_key anomalyId occurrence_onset sortby -_time -_indextime -state_tiebreak\n| eval severity_key=lower(trim(tostring(severity))),\n    owner=if(owner_missing=1,\"Unassigned\",assignee_text),\n    anomaly=coalesce(mnemonicTitle,title,anomalyId),\n    age_seconds=now()-onset,\n    onset_display=strftime(onset,\"%Y-%m-%d %H:%M:%S %Z\"),\n    last_event=strftime(_time,\"%Y-%m-%d %H:%M:%S %Z\")\n| eval severity_label=case(in(severity_key,\"5\",\"critical\"),\"Critical\",in(severity_key,\"4\",\"major\"),\"Major\",\n    severity_key=\"minor\",\"Minor\",severity_key=\"warning\",\"Warning\",true(),coalesce(severity_key,\"Unknown\")),\n    age_min=if(age_seconds>=0,round(age_seconds/60,1),null())\n| eval severity_rank=case(severity_label=\"Critical\",0,severity_label=\"Major\",1,severity_label=\"Minor\",2,\n    severity_label=\"Warning\",3,true(),4)\n| eval queue_view=case(\n    verification_state=\"Closed\" AND detection_state=\"Active\" AND in(severity_label,\"Critical\",\"Major\"),\"exception\",\n    verification_state!=\"Closed\" AND ack_state=\"Unacknowledged\" AND owner_missing=0,\"follow_up\")\n| where isnotnull(queue_view)\n| eval range_start_spec=replace(trim($fc_follow_up_onset.earliest|s$),\"^rt\",\"\"),\n    range_end_spec=replace(trim($fc_follow_up_onset.latest|s$),\"^rt\",\"\"), range_now=now()\n| eval range_start=case(\n    in(range_start_spec,\"\",\"0\"),0,\n    range_start_spec=\"now\",range_now,\n    true(),coalesce(tonumber(range_start_spec),relative_time(range_now,range_start_spec))),\n    range_end=case(\n    in(range_end_spec,\"\",\"0\",\"now\"),range_now,\n    true(),coalesce(tonumber(range_end_spec),relative_time(range_now,range_end_spec)))\n| where (isnotnull(onset) AND onset>=range_start AND onset<range_end)\n    OR (isnull(onset) AND range_start=0 AND in(range_end_spec,\"\",\"0\",\"now\"))\n| table queue_view owner_missing verification_state detection_state owner ack_state severity_label severity_rank\n    anomaly fabricName age_min onset_display last_event anomalyId description",
                 "queryParameters": {
                     "earliest": "0",
                     "latest": "now"
@@ -2093,10 +2254,10 @@
             "type": "ds.search"
         },
         "ds_summary_1": {
-            "name": "Summary: acknowledgement SLA",
+            "name": "Summary: triage action SLA",
             "options": {
                 "extend": "ds_report_1",
-                "query": "| stats\n    count(eval(queue_view=\"within_sla\")) AS within_sla\n    count(eval(queue_view=\"overdue\")) AS sla_breaches\n    count(eval(in(queue_view,\"within_sla\",\"overdue\") AND owner_missing=1)) AS unassigned"
+                "query": "| stats\n    count(eval(queue_view=\"within_sla\")) AS within_sla\n    count(eval(queue_view=\"overdue\")) AS sla_breaches\n    count(eval(due_soon=1)) AS due_soon"
             },
             "type": "ds.chain"
         },
@@ -2157,10 +2318,10 @@
             "type": "ds.chain"
         },
         "ds_table_1": {
-            "name": "Details: unacknowledged within SLA",
+            "name": "Details: awaiting action within SLA",
             "options": {
                 "extend": "ds_report_1",
-                "query": "| where queue_view=\"within_sla\"\n| sort 0 -sla_delta_min +severity_rank\n| eval delta_display=round(-sla_delta_min,2)\n| rename severity_label AS \"Severity\", anomaly AS \"Anomaly\", fabricName AS \"Fabric\",\n    owner AS \"Assigned to\", verification_state AS \"Verification\", age_min AS \"Age (min)\",\n    sla_min AS \"Ack target (min)\", delta_display AS \"Min remaining\",\n    onset_display AS \"Onset\", anomalyId AS \"Anomaly ID\", description AS \"Details\"\n| table \"Severity\" \"Anomaly\" \"Fabric\" \"Min remaining\" \"Age (min)\" \"Ack target (min)\"\n    \"Assigned to\" \"Verification\" \"Onset\" \"Anomaly ID\" \"Details\""
+                "query": "| where queue_view=\"within_sla\"\n| sort 0 -sla_delta_min +severity_rank\n| eval delta_display=round(-sla_delta_min,2)\n| rename severity_label AS \"Severity\", anomaly AS \"Anomaly\", fabricName AS \"Fabric\",\n    delta_display AS \"Min remaining\", age_min AS \"Age (min)\", sla_min AS \"Action SLA (min)\", sla_status AS \"SLA status\",\n    verification_state AS \"Verification\", onset_display AS \"Onset\", anomalyId AS \"Anomaly ID\", description AS \"Details\"\n| table \"Severity\" \"Anomaly\" \"Fabric\" \"SLA status\" \"Min remaining\" \"Age (min)\" \"Action SLA (min)\"\n    \"Verification\" \"Onset\" \"Anomaly ID\" \"Details\""
             },
             "type": "ds.chain"
         },
@@ -2229,10 +2390,10 @@
             "type": "ds.chain"
         },
         "ds_triage_follow_up": {
-            "name": "Details: investigation follow-up",
+            "name": "Details: assigned unacknowledged investigations",
             "options": {
                 "extend": "ds_report_11",
-                "query": "| where queue_view=\"follow_up\"\n| sort 0 -owner_missing +severity_rank -age_min\n| rename severity_label AS \"Severity\", anomaly AS \"Anomaly\", fabricName AS \"Fabric\",\n    owner AS \"Assigned to\", verification_state AS \"Verification\", detection_state AS \"Detection\",\n    ack_state AS \"Acknowledgement\", sla_status AS \"Ack SLA\", sla_min AS \"Ack target (min)\",\n    age_min AS \"Age (min)\", onset_display AS \"Onset\", last_event AS \"Last event\",\n    anomalyId AS \"Anomaly ID\", description AS \"Details\"\n| table \"Severity\" \"Anomaly\" \"Fabric\" \"Onset\" \"Assigned to\" \"Verification\" \"Detection\" \"Ack SLA\" \"Age (min)\"\n    \"Acknowledgement\" \"Ack target (min)\" \"Last event\" \"Anomaly ID\" \"Details\""
+                "query": "| eval selected_owner=$fc_follow_up_owner|s$\n| eval owner_selected=if(selected_owner=\"*\" OR selected_owner=\"user:\".owner,1,0)\n| where queue_view=\"follow_up\" AND owner_selected=1\n| sort 0 +severity_rank -age_min\n| rename severity_label AS \"Severity\", anomaly AS \"Anomaly\", fabricName AS \"Fabric\",\n    owner AS \"Assigned to\", verification_state AS \"Verification\", detection_state AS \"Detection\",\n    age_min AS \"Age (min)\", onset_display AS \"Onset\", last_event AS \"Last event\",\n    anomalyId AS \"Anomaly ID\", description AS \"Details\"\n| table \"Severity\" \"Anomaly\" \"Fabric\" \"Assigned to\" \"Verification\" \"Detection\" \"Age (min)\" \"Onset\"\n    \"Last event\" \"Anomaly ID\" \"Details\""
             },
             "type": "ds.chain"
         },
@@ -2240,17 +2401,52 @@
             "name": "Summary: investigation follow-up",
             "options": {
                 "extend": "ds_report_11",
-                "query": "| stats\n    count(eval(queue_view=\"follow_up\" AND verification_state=\"In Progress\")) AS in_progress\n    count(eval(queue_view=\"follow_up\" AND owner_missing=1)) AS unassigned\n    count(eval(queue_view=\"exception\")) AS closed_active"
+                "query": "| eval selected_owner=$fc_follow_up_owner|s$\n| eval owner_selected=if(selected_owner=\"*\" OR selected_owner=\"user:\".owner,1,0)\n| stats\n    count(eval(queue_view=\"follow_up\" AND owner_selected=1 AND verification_state=\"In Progress\")) AS in_progress\n    count(eval(queue_view=\"follow_up\" AND owner_selected=1)) AS assigned\n    count(eval(queue_view=\"exception\")) AS closed_active"
             },
             "type": "ds.chain"
         },
         "ds_triage_overdue": {
-            "name": "Details: unacknowledged past SLA",
+            "name": "Details: awaiting action past SLA",
             "options": {
                 "extend": "ds_report_1",
-                "query": "| where queue_view=\"overdue\"\n| sort 0 +severity_rank -sla_delta_min\n| eval delta_display=round(sla_delta_min,2)\n| rename severity_label AS \"Severity\", anomaly AS \"Anomaly\", fabricName AS \"Fabric\",\n    owner AS \"Assigned to\", verification_state AS \"Verification\", age_min AS \"Age (min)\",\n    sla_min AS \"Ack target (min)\", delta_display AS \"Min overdue\",\n    onset_display AS \"Onset\", anomalyId AS \"Anomaly ID\", description AS \"Details\"\n| table \"Severity\" \"Anomaly\" \"Fabric\" \"Min overdue\" \"Age (min)\" \"Ack target (min)\"\n    \"Assigned to\" \"Verification\" \"Onset\" \"Anomaly ID\" \"Details\""
+                "query": "| where queue_view=\"overdue\"\n| sort 0 +severity_rank -sla_delta_min\n| eval delta_display=round(sla_delta_min,2)\n| rename severity_label AS \"Severity\", anomaly AS \"Anomaly\", fabricName AS \"Fabric\",\n    delta_display AS \"Min overdue\", age_min AS \"Age (min)\", sla_min AS \"Action SLA (min)\",\n    verification_state AS \"Verification\", onset_display AS \"Onset\", anomalyId AS \"Anomaly ID\", description AS \"Details\"\n| table \"Severity\" \"Anomaly\" \"Fabric\" \"Min overdue\" \"Age (min)\" \"Action SLA (min)\"\n    \"Verification\" \"Onset\" \"Anomaly ID\" \"Details\""
             },
             "type": "ds.chain"
+        },
+        "ds_follow_up_owners": {
+            "name": "Assignees on unacknowledged investigations",
+            "type": "ds.chain",
+            "options": {
+                "extend": "ds_report_11",
+                "query": "| where queue_view=\"follow_up\"\n| stats count BY owner\n| sort 0 +str(owner)\n| eval owner_value=\"user:\".owner\n| table owner owner_value"
+            }
+        },
+        "ds_report_13": {
+            "name": "Current closed and cleared anomalies by onset",
+            "options": {
+                "query": "index=cisco_nd ((alertType=anomaly anomalyId=*) OR\n    (resourceType=anomaly affectedResource=* (description=\"Verification Status Updated:*\" OR description=\"Assignee Updated:*\")))\n| eval audit_event=if(alertType=\"anomaly\" AND isnotnull(anomalyId),0,1),\n    fabric_key=lower(trim(fabricName))\n| eval fabric_key=if(len(fabric_key)>0 AND NOT in(fabric_key,\"null\",\"none\",\"-\",\"—\"),fabric_key,null())\n| rex field=affectedResource \"^\\s*\\[(?<audit_ref_list>[^\\]]*)\\]\\s*$\"\n| eval case_reference=if(audit_event=1,\n    if(isnotnull(audit_ref_list),split(audit_ref_list,\",\"),affectedResource),anomalyId)\n| eval case_reference=mvdedup(mvmap(case_reference,trim(trim(case_reference),\"\\\"'\")))\n| mvexpand case_reference\n| where len(case_reference)>0\n| eval fabric_key=if(audit_event=0,coalesce(fabric_key,\"(no fabric)\"),fabric_key)\n| eval has_closed=if(\n    (audit_event=0 AND upper(trim(coalesce(verificationStatus,verification_status)))=\"CLOSED\")\n    OR (audit_event=1 AND match(description,\"(?i)^Verification Status Updated:[[:space:]]*[^[:alnum:]]*CLOSED[^[:alnum:]]*$\")),1,0)\n| eventstats values(eval(if(audit_event=0,fabric_key,null()))) AS case_fabrics max(has_closed) AS closure_recorded BY case_reference\n| where closure_recorded=1\n| eval fabric_key=coalesce(fabric_key,if(mvcount(case_fabrics)=1,mvindex(case_fabrics,0),null()))\n| where isnotnull(fabric_key)\n| rex field=description \"(?i)^Verification Status Updated:[[:space:]]*['\\\"]?(?<audit_verification>NEW|IN[ _-]+PROGRESS|CLOSED)['\\\"]?[[:space:]]*$\"\n| rex field=description \"(?i)^Assignee Updated:[[:space:]]*(?<audit_assignee>.*)$\"\n| where audit_event=0 OR isnotnull(audit_verification) OR isnotnull(audit_assignee)\n| eval onset_text=coalesce(startTs,startTimestamp,startDate), onset_epoch=tonumber(coalesce(epochStartTs,epochStartTimestamp))\n| eval onset_text=replace(replace(onset_text,\"Z$\",\"+0000\"),\"(?<=[+-][0-9]{2}):(?=[0-9]{2}$)\",\"\")\n| eval onset_epoch=if(onset_epoch>=100000000000,onset_epoch/1000,onset_epoch)\n| eval onset=coalesce(if(onset_epoch>0,onset_epoch,null()),strptime(onset_text,\"%Y-%m-%dT%H:%M:%S.%N%z\"),strptime(onset_text,\"%Y-%m-%dT%H:%M:%S%z\"))\n| eval occurrence_onset=coalesce(tostring(onset),onset_text,\"(unknown)\"),\n    timeline_epoch=if(audit_event=0,coalesce(onset,_time),_time),\n    observed_onset=if(audit_event=0 AND isnotnull(onset),occurrence_onset,null())\n| sort 0 +str(case_reference) +str(fabric_key) +timeline_epoch +audit_event\n| streamstats reset_on_change=true last(observed_onset) AS audit_occurrence BY case_reference fabric_key\n| eval occurrence_onset=if(audit_event=1,audit_occurrence,occurrence_onset)\n| where isnotnull(occurrence_onset)\n| eval clear_text=coalesce(clearTs,clearTimestamp,clearDate),\n    clear_epoch=tonumber(coalesce(epochClearTs,epochClearTimestamp))\n| eval clear_text=replace(replace(clear_text,\"Z$\",\"+0000\"),\"(?<=[+-][0-9]{2}):(?=[0-9]{2}$)\",\"\"),\n    clear_epoch=if(clear_epoch>=100000000000,clear_epoch/1000,clear_epoch)\n| eval cleared_at=coalesce(if(clear_epoch>0,clear_epoch,null()),strptime(clear_text,\"%Y-%m-%dT%H:%M:%S.%N%z\"),\n    strptime(clear_text,\"%Y-%m-%dT%H:%M:%S%z\"))\n| eval verification_text=if(audit_event=1,audit_verification,coalesce(verificationStatus,verification_status)),\n    assignee_text=if(audit_event=1,trim(trim(audit_assignee),\"\\\"'\"),trim(assignee)),\n    clear_value=if(audit_event=0,lower(trim(tostring(cleared))),null())\n| eval verification_event=upper(replace(trim(verification_text),\"[[:space:]-]+\",\"_\")),\n    detection_event=case(in(clear_value,\"true\",\"1\"),\"Cleared\",in(clear_value,\"false\",\"0\"),\"Active\"),\n    owner_event=case(\n        audit_event=1 AND isnull(audit_assignee),null(),\n        audit_event=0 AND isnull(assignee),null(),\n        isnull(assignee_text) OR len(assignee_text)=0 OR in(lower(assignee_text),\"none\",\"null\",\"unassigned\",\"(unassigned)\"),\"Unassigned\",\n        true(),assignee_text)\n| eval state_tiebreak=if(detection_event=\"Cleared\",1,0),\n    severity_key=if(audit_event=0,lower(trim(tostring(severity))),null()),\n    anomaly=if(audit_event=0,coalesce(mnemonicTitle,title,anomalyId),null()),\n    anomaly_details=if(audit_event=0,description,null()),\n    anomaly_comment=if(audit_event=0,comment,null()),\n    anomaly_fabric=if(audit_event=0,fabricName,null())\n| sort 0 -_time -_indextime -audit_event -state_tiebreak\n| stats first(verification_event) AS verification_state first(detection_event) AS detection_state\n    first(owner_event) AS owner first(severity_key) AS severity_key first(anomaly) AS anomaly\n    first(anomaly_fabric) AS fabricName first(onset) AS onset first(cleared_at) AS cleared_at\n    first(anomaly_comment) AS comment first(anomaly_details) AS description max(_time) AS last_event_epoch\n    BY case_reference fabric_key occurrence_onset\n| where verification_state=\"CLOSED\" AND detection_state=\"Cleared\"\n| eval owner=coalesce(owner,\"Unassigned\"), anomalyId=case_reference,\n    severity_label=case(in(severity_key,\"5\",\"critical\"),\"Critical\",in(severity_key,\"4\",\"major\"),\"Major\",\n        severity_key=\"minor\",\"Minor\",severity_key=\"warning\",\"Warning\",true(),coalesce(severity_key,\"Unknown\")),\n    onset_display=strftime(onset,\"%Y-%m-%d %H:%M:%S %Z\"),\n    clear_display=strftime(cleared_at,\"%Y-%m-%d %H:%M:%S %Z\"),\n    last_event=strftime(last_event_epoch,\"%Y-%m-%d %H:%M:%S %Z\")\n| eval owner_missing=if(owner=\"Unassigned\",1,0)\n| eval range_start_spec=replace(trim($fc_closed_onset.earliest|s$),\"^rt\",\"\"),\n    range_end_spec=replace(trim($fc_closed_onset.latest|s$),\"^rt\",\"\"), range_now=now()\n| eval range_start=case(\n    in(range_start_spec,\"\",\"0\"),0,\n    range_start_spec=\"now\",range_now,\n    true(),coalesce(tonumber(range_start_spec),relative_time(range_now,range_start_spec))),\n    range_end=case(\n    in(range_end_spec,\"\",\"0\",\"now\"),range_now,\n    true(),coalesce(tonumber(range_end_spec),relative_time(range_now,range_end_spec)))\n| where (isnotnull(onset) AND onset>=range_start AND onset<range_end)\n    OR (isnull(onset) AND range_start=0 AND in(range_end_spec,\"\",\"0\",\"now\"))\n| table owner owner_missing severity_label anomaly fabricName onset_display cleared_at clear_display\n    last_event_epoch last_event anomalyId comment description",
+                "queryParameters": {
+                    "earliest": "0",
+                    "latest": "now"
+                }
+            },
+            "type": "ds.search"
+        },
+        "ds_closed_cleared_cases": {
+            "name": "Details: closed and cleared cases",
+            "type": "ds.chain",
+            "options": {
+                "extend": "ds_report_13",
+                "query": "| eval selected_owner=$fc_closed_owner|s$\n| where selected_owner=\"*\" OR (owner_missing=0 AND selected_owner=\"user:\".owner)\n| sort 0 -cleared_at -last_event_epoch\n| rename severity_label AS \"Severity\", anomaly AS \"Anomaly\", fabricName AS \"Fabric\",\n    owner AS \"Assigned to\", onset_display AS \"Onset\", clear_display AS \"Cleared at\",\n    last_event AS \"Last event\", anomalyId AS \"Anomaly ID\", comment AS \"Outcome comment\", description AS \"Details\"\n| table \"Severity\" \"Anomaly\" \"Fabric\" \"Assigned to\" \"Onset\" \"Cleared at\" \"Outcome comment\"\n    \"Anomaly ID\" \"Last event\" \"Details\""
+            }
+        },
+        "ds_closed_owners": {
+            "name": "Assignees on closed and cleared anomalies",
+            "type": "ds.chain",
+            "options": {
+                "extend": "ds_report_13",
+                "query": "| where owner_missing=0\n| stats count BY owner\n| sort 0 +str(owner)\n| eval owner_value=\"user:\".owner\n| table owner owner_value"
+            }
         }
     },
     "layout": {
@@ -2317,8 +2513,8 @@
                     {
                         "item": "viz_1_sla",
                         "position": {
-                            "h": 60,
-                            "w": 150,
+                            "h": 64,
+                            "w": 300,
                             "x": 830,
                             "y": 60
                         },
@@ -2532,7 +2728,7 @@
                 "options": {
                     "backgroundColor": "#F0F5F3",
                     "display": "auto",
-                    "height": 1312,
+                    "height": 1364,
                     "width": 1440
                 },
                 "structure": [
@@ -2597,12 +2793,22 @@
                         "type": "input"
                     },
                     {
+                        "item": "input_fc_follow_up_owner",
+                        "position": {
+                            "h": 120,
+                            "w": 336,
+                            "x": 354,
+                            "y": 184
+                        },
+                        "type": "input"
+                    },
+                    {
                         "item": "viz_11_metric0",
                         "position": {
                             "h": 108,
                             "w": 454,
                             "x": 24,
-                            "y": 268
+                            "y": 320
                         },
                         "type": "block"
                     },
@@ -2612,7 +2818,7 @@
                             "h": 108,
                             "w": 454,
                             "x": 493,
-                            "y": 268
+                            "y": 320
                         },
                         "type": "block"
                     },
@@ -2622,7 +2828,7 @@
                             "h": 108,
                             "w": 454,
                             "x": 962,
-                            "y": 268
+                            "y": 320
                         },
                         "type": "block"
                     },
@@ -2632,7 +2838,7 @@
                             "h": 38,
                             "w": 1392,
                             "x": 24,
-                            "y": 388
+                            "y": 440
                         },
                         "type": "block"
                     },
@@ -2642,7 +2848,7 @@
                             "h": 512,
                             "w": 1392,
                             "x": 24,
-                            "y": 432
+                            "y": 484
                         },
                         "type": "block"
                     },
@@ -2652,7 +2858,7 @@
                             "h": 320,
                             "w": 1392,
                             "x": 24,
-                            "y": 968
+                            "y": 1020
                         },
                         "type": "block"
                     }
@@ -3555,6 +3761,97 @@
                     }
                 ],
                 "type": "absolute"
+            },
+            "layout_fc_13": {
+                "options": {
+                    "backgroundColor": "#F0F5F3",
+                    "display": "auto",
+                    "height": 966,
+                    "width": 1440
+                },
+                "structure": [
+                    {
+                        "item": "viz_13_head",
+                        "position": {
+                            "h": 150,
+                            "w": 1392,
+                            "x": 24,
+                            "y": 20
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_13_logo",
+                        "position": {
+                            "h": 76,
+                            "w": 76,
+                            "x": 51,
+                            "y": 56
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_13_company",
+                        "position": {
+                            "h": 36,
+                            "w": 760,
+                            "x": 148,
+                            "y": 36
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_13_title",
+                        "position": {
+                            "h": 60,
+                            "w": 1055,
+                            "x": 147,
+                            "y": 63
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_13_intro",
+                        "position": {
+                            "h": 36,
+                            "w": 1054,
+                            "x": 148,
+                            "y": 121
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "input_fc_time_13",
+                        "position": {
+                            "h": 68,
+                            "w": 306,
+                            "x": 24,
+                            "y": 184
+                        },
+                        "type": "input"
+                    },
+                    {
+                        "item": "input_fc_closed_owner",
+                        "position": {
+                            "h": 120,
+                            "w": 336,
+                            "x": 354,
+                            "y": 184
+                        },
+                        "type": "input"
+                    },
+                    {
+                        "item": "viz_13_table",
+                        "position": {
+                            "h": 620,
+                            "w": 1392,
+                            "x": 24,
+                            "y": 320
+                        },
+                        "type": "block"
+                    }
+                ],
+                "type": "absolute"
             }
         },
         "options": {},
@@ -3567,6 +3864,10 @@
                 {
                     "label": "Investigation follow-up",
                     "layoutId": "layout_fc_11"
+                },
+                {
+                    "label": "Closed & cleared",
+                    "layoutId": "layout_fc_13"
                 },
                 {
                     "label": "Advisories",
@@ -3607,4 +3908,4 @@
             }
         }
     }
-}{}
+}
