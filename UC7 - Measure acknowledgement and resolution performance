@@ -1,0 +1,18 @@
+index=cisco_nd earliest=-30d alertType=anomaly
+| sort 0 -_time
+| dedup anomalyId startTs
+| eval start_epoch=strptime(startTs,"%Y-%m-%dT%H:%M:%S.%3NZ")
+| eval ack_epoch=if(isnotnull(ackTs) AND len(ackTs)>0,strptime(ackTs,"%Y-%m-%dT%H:%M:%S.%3NZ"),null())
+| eval clear_epoch=if(isnotnull(clearTs) AND len(clearTs)>0,strptime(clearTs,"%Y-%m-%dT%H:%M:%S.%3NZ"),null())
+| eval mtta_min=if(ack_epoch>=start_epoch,(ack_epoch-start_epoch)/60,null())
+| eval mttr_min=if(clear_epoch>=start_epoch,(clear_epoch-start_epoch)/60,null())
+| stats count AS occurrences
+    count(eval(lower(tostring(acknowledged))="true")) AS acknowledged_count
+    count(eval(lower(tostring(cleared))="true")) AS cleared_count
+    avg(mtta_min) AS avg_mtta_min perc95(mtta_min) AS p95_mtta_min
+    avg(mttr_min) AS avg_mttr_min perc95(mttr_min) AS p95_mttr_min
+    BY fabricName severity category
+| eval acknowledgement_rate_pct=round(100*acknowledged_count/occurrences,1)
+| eval clear_rate_pct=round(100*cleared_count/occurrences,1)
+| table fabricName severity category occurrences acknowledged_count acknowledgement_rate_pct cleared_count clear_rate_pct avg_mtta_min p95_mtta_min avg_mttr_min p95_mttr_min
+| sort fabricName severity category

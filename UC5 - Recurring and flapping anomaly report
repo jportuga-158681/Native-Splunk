@@ -1,0 +1,35 @@
+index=cisco_nd earliest=-30d alertType=anomaly
+| eval object_names=mvjoin('anomalyObjectsList{}.name',", ")
+| eval object_ids=mvjoin('anomalyObjectsList{}.identifier',", ")
+| eval node_list=mvjoin('nodeNames{}',", ")
+| eval object_names=if(len(trim(replace(coalesce(object_names,""),",","")))>0,object_names,null())
+| eval object_ids=if(len(trim(replace(coalesce(object_ids,""),",","")))>0,object_ids,null())
+| eval node_list=if(len(trim(replace(coalesce(node_list,""),",","")))>0,node_list,null())
+| eval object=case(
+    isnotnull(object_names),object_names,
+    isnotnull(object_ids),object_ids,
+    isnotnull(node_list),node_list,
+    isnotnull(resourceName) AND len(trim(resourceName))>0,resourceName,
+    isnotnull(entityName) AND len(trim(entityName))>0,entityName,
+    true(),"(unknown)"
+  ) 
+| eval object=replace(object,"^[, ]+|[, ]+$","")
+| eval object_source=case(
+    isnotnull(object_names),"object name",
+    isnotnull(object_ids),"object identifier",
+    isnotnull(node_list),"node name",
+    isnotnull(resourceName) AND len(trim(resourceName))>0,"resourceName",
+    isnotnull(entityName) AND len(trim(entityName))>0,"entityName",
+    true(),"unknown"
+  )
+| eval fabric=if(isnull(fabricName) OR len(trim(fabricName))=0,"(no fabric)",fabricName)
+| sort 0 -_time
+| dedup anomalyId startTs
+| stats dc(startTs) AS distinct_start_times
+    dc(anomalyId) AS distinct_anomaly_ids
+    values(severity) AS severities
+    latest(description) AS example_description
+    BY fabric mnemonicTitle object object_source
+| where distinct_start_times>=3
+| sort 0 -distinct_start_times
+| fields - object_source

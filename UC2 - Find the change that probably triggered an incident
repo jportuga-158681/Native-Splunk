@@ -1,0 +1,40 @@
+index=cisco_nd earliest=-30d (alertType=anomaly OR username=*)
+| eval record_type=case(
+    alertType="anomaly","anomaly",
+    isnotnull(username),"audit",
+    true(),"other"
+  )
+| where (record_type="anomaly" AND (severity=4 OR severity=5))
+    OR (record_type="audit"
+        AND lower(resourceType)="fabrics"
+        AND match(lower(action),"create|modify|deploy|delete|reload|maintenance"))
+| eval fabric_key=if(
+    record_type="audit",
+    lower(trim(affectedResource)),
+    lower(trim(fabricName))
+  )
+| where isnotnull(fabric_key) AND fabric_key!=""
+| eval indexed_time=_time
+| eval event_epoch=if(
+    record_type="anomaly",
+    strptime(startTs,"%Y-%m-%dT%H:%M:%S.%3NZ"),
+    indexed_time
+  )
+| where isnotnull(event_epoch)
+| eval _time=event_epoch
+| sort 0 _time
+| streamstats time_window=30m
+    last(eval(if(record_type="audit",event_epoch,null()))) AS change_epoch
+    last(eval(if(record_type="audit",coalesce(username,"unknown"),null()))) AS change_user
+    last(eval(if(record_type="audit",coalesce(clientIP,"unknown"),null()))) AS change_ip
+    last(eval(if(record_type="audit",coalesce(action,"unknown"),null()))) AS change_action
+    last(eval(if(record_type="audit",coalesce(affectedResource,"unknown"),null()))) AS change_resource
+    last(eval(if(record_type="audit",coalesce(description,"unknown"),null()))) AS change_description
+    BY fabric_key
+| where record_type="anomaly"
+| eval gap_min=round((event_epoch-change_epoch)/60,1)
+| where gap_min>=0 AND gap_min<=30
+| sort 0 -indexed_time
+| dedup anomalyId startTs
+| eval change_time=strftime(change_epoch,"%Y-%m-%d %H:%M:%S %Z")
+| table change_time fabricName change_resource change_user change_ip change_action change_description startTs gap_min anomalyId severity category mnemonicTitle

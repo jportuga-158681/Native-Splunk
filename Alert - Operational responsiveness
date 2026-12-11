@@ -1,0 +1,13 @@
+index=cisco_nd alertType=anomaly
+| sort 0 -_time
+| dedup anomalyId startTs
+| eval start_epoch=strptime(startTs,"%Y-%m-%dT%H:%M:%S.%3NZ")
+| eval age_min=round((now()-start_epoch)/60,1)
+| eval severity_label=case(severity=5,"critical",severity=4,"major",true(),"other")
+| eval sla_min=case(severity=5,15,severity=4,30)
+| where (severity=5 AND age_min>=15)
+    OR (severity=4 AND age_min>=30)
+| where lower(tostring(acknowledged))="false"
+    AND lower(tostring(cleared))="false"
+| table _time anomalyId fabricName severity_label category mnemonicTitle description startTs age_min sla_min
+| sort 0 -age_min

@@ -1,0 +1,8 @@
+index=cisco_nd earliest=-30d username=*
+| eval action_lc=lower(action)
+| where match(action_lc,"delete|reload|maintenance|certificate|role|user|deploy|change password|modify")
+| eval weekday=tonumber(strftime(_time,"%w"))
+| eval hour=tonumber(strftime(_time,"%H"))
+| where weekday=0 OR weekday=6 OR hour<7 OR hour>=19
+| table _time username clientIP fabricName action affectedResource description
+| sort 0 -_time

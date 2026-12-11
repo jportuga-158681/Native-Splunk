@@ -1,0 +1,250 @@
+<form version="1.1">
+  <label>Global NOC dashboard</label>
+  <description>Period panels use selected time; open backlog uses latest records observed in the last 90 days. Owner is last observed assignee. Severity codes 4 and 5 require verification.</description>
+  <fieldset submitButton="false">
+    <input type="time" token="period" searchWhenChanged="true">
+      <label>Reporting period</label>
+      <default>
+        <earliest>-30d@d</earliest>
+        <latest>now</latest>
+      </default>
+    </input>
+  </fieldset>
+  <row>
+    <panel>
+      <title>Anomalies started by type</title>
+      <chart>
+        <search>
+          <query>index=cisco_nd alertType=anomaly
+| sort 0 -_time
+| dedup anomalyId startTs
+| eval anomaly_type=if(isnull(mnemonicTitle) OR len(trim(mnemonicTitle))=0,"(unknown)",mnemonicTitle)
+| eval fabric=if(isnull(fabricName) OR len(trim(fabricName))=0,"(no fabric)",fabricName)
+| eval owner=if(isnull(assignee) OR len(trim(assignee))=0 OR in(lower(trim(assignee)),"unassigned","none","null"),"(unassigned)",trim(assignee))
+| eval is_cleared=lower(tostring(cleared))
+| eval opened_epoch=coalesce(tonumber(epochStartTs)/1000,strptime(replace(startTs,"Z$","+0000"),"%Y-%m-%dT%H:%M:%S.%3N%z"),strptime(replace(startTs,"Z$","+0000"),"%Y-%m-%dT%H:%M:%S%z"))
+| eval clear_epoch=coalesce(strptime(replace(clearTs,"Z$","+0000"),"%Y-%m-%dT%H:%M:%S.%3N%z"),strptime(replace(clearTs,"Z$","+0000"),"%Y-%m-%dT%H:%M:%S%z"))
+| eval resolution_min=if(is_cleared="true" AND isnotnull(clear_epoch) AND isnotnull(opened_epoch) AND clear_epoch&gt;=opened_epoch,(clear_epoch-opened_epoch)/60,null())
+| addinfo
+| where isnotnull(opened_epoch) AND opened_epoch&gt;=info_min_time AND opened_epoch&lt;info_max_time
+| stats count AS anomalies_started BY anomaly_type
+| sort 0 -anomalies_started</query>
+          <earliest>$period.earliest$</earliest>
+          <latest>$period.latest$</latest>
+        </search>
+        <option name="charting.chart">column</option>
+      </chart>
+    </panel>
+    <panel>
+      <title>Resolution time by anomaly type</title>
+      <table>
+        <search>
+          <query>index=cisco_nd alertType=anomaly
+| sort 0 -_time
+| dedup anomalyId startTs
+| eval anomaly_type=if(isnull(mnemonicTitle) OR len(trim(mnemonicTitle))=0,"(unknown)",mnemonicTitle)
+| eval fabric=if(isnull(fabricName) OR len(trim(fabricName))=0,"(no fabric)",fabricName)
+| eval owner=if(isnull(assignee) OR len(trim(assignee))=0 OR in(lower(trim(assignee)),"unassigned","none","null"),"(unassigned)",trim(assignee))
+| eval is_cleared=lower(tostring(cleared))
+| eval opened_epoch=coalesce(tonumber(epochStartTs)/1000,strptime(replace(startTs,"Z$","+0000"),"%Y-%m-%dT%H:%M:%S.%3N%z"),strptime(replace(startTs,"Z$","+0000"),"%Y-%m-%dT%H:%M:%S%z"))
+| eval clear_epoch=coalesce(strptime(replace(clearTs,"Z$","+0000"),"%Y-%m-%dT%H:%M:%S.%3N%z"),strptime(replace(clearTs,"Z$","+0000"),"%Y-%m-%dT%H:%M:%S%z"))
+| eval resolution_min=if(is_cleared="true" AND isnotnull(clear_epoch) AND isnotnull(opened_epoch) AND clear_epoch&gt;=opened_epoch,(clear_epoch-opened_epoch)/60,null())
+| addinfo
+| where is_cleared="true" AND isnotnull(clear_epoch) AND clear_epoch&gt;=info_min_time AND clear_epoch&lt;info_max_time
+| stats count AS cleared_records count(resolution_min) AS timed_records avg(resolution_min) AS avg_resolution_min perc95(resolution_min) AS p95_resolution_min BY anomaly_type
+| eval avg_resolution_min=round(avg_resolution_min,1), p95_resolution_min=round(p95_resolution_min,1)
+| sort 0 -cleared_records</query>
+          <earliest>$period.earliest$</earliest>
+          <latest>$period.latest$</latest>
+        </search>
+        <option name="count">10</option>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>Open and unassigned by type</title>
+      <table>
+        <search>
+          <query>index=cisco_nd alertType=anomaly
+| sort 0 -_time
+| dedup anomalyId startTs
+| eval anomaly_type=if(isnull(mnemonicTitle) OR len(trim(mnemonicTitle))=0,"(unknown)",mnemonicTitle)
+| eval fabric=if(isnull(fabricName) OR len(trim(fabricName))=0,"(no fabric)",fabricName)
+| eval owner=if(isnull(assignee) OR len(trim(assignee))=0 OR in(lower(trim(assignee)),"unassigned","none","null"),"(unassigned)",trim(assignee))
+| eval is_cleared=lower(tostring(cleared))
+| eval opened_epoch=coalesce(tonumber(epochStartTs)/1000,strptime(replace(startTs,"Z$","+0000"),"%Y-%m-%dT%H:%M:%S.%3N%z"),strptime(replace(startTs,"Z$","+0000"),"%Y-%m-%dT%H:%M:%S%z"))
+| eval clear_epoch=coalesce(strptime(replace(clearTs,"Z$","+0000"),"%Y-%m-%dT%H:%M:%S.%3N%z"),strptime(replace(clearTs,"Z$","+0000"),"%Y-%m-%dT%H:%M:%S%z"))
+| eval resolution_min=if(is_cleared="true" AND isnotnull(clear_epoch) AND isnotnull(opened_epoch) AND clear_epoch&gt;=opened_epoch,(clear_epoch-opened_epoch)/60,null())
+| where is_cleared="false"
+| where owner="(unassigned)"
+| stats count AS open_unassigned BY anomaly_type
+| sort 0 -open_unassigned</query>
+          <earliest>-90d</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="count">10</option>
+      </table>
+    </panel>
+    <panel>
+      <title>Assigned open anomalies</title>
+      <table>
+        <search>
+          <query>index=cisco_nd alertType=anomaly
+| sort 0 -_time
+| dedup anomalyId startTs
+| eval anomaly_type=if(isnull(mnemonicTitle) OR len(trim(mnemonicTitle))=0,"(unknown)",mnemonicTitle)
+| eval fabric=if(isnull(fabricName) OR len(trim(fabricName))=0,"(no fabric)",fabricName)
+| eval owner=if(isnull(assignee) OR len(trim(assignee))=0 OR in(lower(trim(assignee)),"unassigned","none","null"),"(unassigned)",trim(assignee))
+| eval is_cleared=lower(tostring(cleared))
+| eval opened_epoch=coalesce(tonumber(epochStartTs)/1000,strptime(replace(startTs,"Z$","+0000"),"%Y-%m-%dT%H:%M:%S.%3N%z"),strptime(replace(startTs,"Z$","+0000"),"%Y-%m-%dT%H:%M:%S%z"))
+| eval clear_epoch=coalesce(strptime(replace(clearTs,"Z$","+0000"),"%Y-%m-%dT%H:%M:%S.%3N%z"),strptime(replace(clearTs,"Z$","+0000"),"%Y-%m-%dT%H:%M:%S%z"))
+| eval resolution_min=if(is_cleared="true" AND isnotnull(clear_epoch) AND isnotnull(opened_epoch) AND clear_epoch&gt;=opened_epoch,(clear_epoch-opened_epoch)/60,null())
+| where is_cleared="false"
+| where owner!="(unassigned)"
+| eval age_hours=round((now()-opened_epoch)/3600,1)
+| table owner fabric anomaly_type severity anomalyId startTs age_hours
+| sort 0 -age_hours</query>
+          <earliest>-90d</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="count">10</option>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>Started anomalies by last observed assignee and type</title>
+      <table>
+        <search>
+          <query>index=cisco_nd alertType=anomaly
+| sort 0 -_time
+| dedup anomalyId startTs
+| eval anomaly_type=if(isnull(mnemonicTitle) OR len(trim(mnemonicTitle))=0,"(unknown)",mnemonicTitle)
+| eval fabric=if(isnull(fabricName) OR len(trim(fabricName))=0,"(no fabric)",fabricName)
+| eval owner=if(isnull(assignee) OR len(trim(assignee))=0 OR in(lower(trim(assignee)),"unassigned","none","null"),"(unassigned)",trim(assignee))
+| eval is_cleared=lower(tostring(cleared))
+| eval opened_epoch=coalesce(tonumber(epochStartTs)/1000,strptime(replace(startTs,"Z$","+0000"),"%Y-%m-%dT%H:%M:%S.%3N%z"),strptime(replace(startTs,"Z$","+0000"),"%Y-%m-%dT%H:%M:%S%z"))
+| eval clear_epoch=coalesce(strptime(replace(clearTs,"Z$","+0000"),"%Y-%m-%dT%H:%M:%S.%3N%z"),strptime(replace(clearTs,"Z$","+0000"),"%Y-%m-%dT%H:%M:%S%z"))
+| eval resolution_min=if(is_cleared="true" AND isnotnull(clear_epoch) AND isnotnull(opened_epoch) AND clear_epoch&gt;=opened_epoch,(clear_epoch-opened_epoch)/60,null())
+| addinfo
+| where isnotnull(opened_epoch) AND opened_epoch&gt;=info_min_time AND opened_epoch&lt;info_max_time
+| where owner!="(unassigned)"
+| stats count AS anomalies_started BY owner anomaly_type
+| sort 0 owner -anomalies_started</query>
+          <earliest>$period.earliest$</earliest>
+          <latest>$period.latest$</latest>
+        </search>
+        <option name="count">10</option>
+      </table>
+    </panel>
+    <panel>
+      <title>Resolution time by last observed assignee and type</title>
+      <table>
+        <search>
+          <query>index=cisco_nd alertType=anomaly
+| sort 0 -_time
+| dedup anomalyId startTs
+| eval anomaly_type=if(isnull(mnemonicTitle) OR len(trim(mnemonicTitle))=0,"(unknown)",mnemonicTitle)
+| eval fabric=if(isnull(fabricName) OR len(trim(fabricName))=0,"(no fabric)",fabricName)
+| eval owner=if(isnull(assignee) OR len(trim(assignee))=0 OR in(lower(trim(assignee)),"unassigned","none","null"),"(unassigned)",trim(assignee))
+| eval is_cleared=lower(tostring(cleared))
+| eval opened_epoch=coalesce(tonumber(epochStartTs)/1000,strptime(replace(startTs,"Z$","+0000"),"%Y-%m-%dT%H:%M:%S.%3N%z"),strptime(replace(startTs,"Z$","+0000"),"%Y-%m-%dT%H:%M:%S%z"))
+| eval clear_epoch=coalesce(strptime(replace(clearTs,"Z$","+0000"),"%Y-%m-%dT%H:%M:%S.%3N%z"),strptime(replace(clearTs,"Z$","+0000"),"%Y-%m-%dT%H:%M:%S%z"))
+| eval resolution_min=if(is_cleared="true" AND isnotnull(clear_epoch) AND isnotnull(opened_epoch) AND clear_epoch&gt;=opened_epoch,(clear_epoch-opened_epoch)/60,null())
+| addinfo
+| where is_cleared="true" AND isnotnull(clear_epoch) AND clear_epoch&gt;=info_min_time AND clear_epoch&lt;info_max_time
+| where owner!="(unassigned)"
+| stats count AS cleared_records count(resolution_min) AS timed_records avg(resolution_min) AS avg_resolution_min perc95(resolution_min) AS p95_resolution_min BY owner anomaly_type
+| eval avg_resolution_min=round(avg_resolution_min,1), p95_resolution_min=round(p95_resolution_min,1)
+| sort 0 owner -cleared_records</query>
+          <earliest>$period.earliest$</earliest>
+          <latest>$period.latest$</latest>
+        </search>
+        <option name="count">10</option>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>Open anomalies by last observed assignee</title>
+      <table>
+        <search>
+          <query>index=cisco_nd alertType=anomaly
+| sort 0 -_time
+| dedup anomalyId startTs
+| eval anomaly_type=if(isnull(mnemonicTitle) OR len(trim(mnemonicTitle))=0,"(unknown)",mnemonicTitle)
+| eval fabric=if(isnull(fabricName) OR len(trim(fabricName))=0,"(no fabric)",fabricName)
+| eval owner=if(isnull(assignee) OR len(trim(assignee))=0 OR in(lower(trim(assignee)),"unassigned","none","null"),"(unassigned)",trim(assignee))
+| eval is_cleared=lower(tostring(cleared))
+| eval opened_epoch=coalesce(tonumber(epochStartTs)/1000,strptime(replace(startTs,"Z$","+0000"),"%Y-%m-%dT%H:%M:%S.%3N%z"),strptime(replace(startTs,"Z$","+0000"),"%Y-%m-%dT%H:%M:%S%z"))
+| eval clear_epoch=coalesce(strptime(replace(clearTs,"Z$","+0000"),"%Y-%m-%dT%H:%M:%S.%3N%z"),strptime(replace(clearTs,"Z$","+0000"),"%Y-%m-%dT%H:%M:%S%z"))
+| eval resolution_min=if(is_cleared="true" AND isnotnull(clear_epoch) AND isnotnull(opened_epoch) AND clear_epoch&gt;=opened_epoch,(clear_epoch-opened_epoch)/60,null())
+| where is_cleared="false"
+| where owner!="(unassigned)"
+| stats count AS open_anomalies BY owner anomaly_type
+| sort 0 owner -open_anomalies</query>
+          <earliest>-90d</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="count">10</option>
+      </table>
+    </panel>
+    <panel>
+      <title>Resolution time trend: severity codes 4 and 5</title>
+      <chart>
+        <search>
+          <query>index=cisco_nd alertType=anomaly
+| sort 0 -_time
+| dedup anomalyId startTs
+| eval anomaly_type=if(isnull(mnemonicTitle) OR len(trim(mnemonicTitle))=0,"(unknown)",mnemonicTitle)
+| eval fabric=if(isnull(fabricName) OR len(trim(fabricName))=0,"(no fabric)",fabricName)
+| eval owner=if(isnull(assignee) OR len(trim(assignee))=0 OR in(lower(trim(assignee)),"unassigned","none","null"),"(unassigned)",trim(assignee))
+| eval is_cleared=lower(tostring(cleared))
+| eval opened_epoch=coalesce(tonumber(epochStartTs)/1000,strptime(replace(startTs,"Z$","+0000"),"%Y-%m-%dT%H:%M:%S.%3N%z"),strptime(replace(startTs,"Z$","+0000"),"%Y-%m-%dT%H:%M:%S%z"))
+| eval clear_epoch=coalesce(strptime(replace(clearTs,"Z$","+0000"),"%Y-%m-%dT%H:%M:%S.%3N%z"),strptime(replace(clearTs,"Z$","+0000"),"%Y-%m-%dT%H:%M:%S%z"))
+| eval resolution_min=if(is_cleared="true" AND isnotnull(clear_epoch) AND isnotnull(opened_epoch) AND clear_epoch&gt;=opened_epoch,(clear_epoch-opened_epoch)/60,null())
+| addinfo
+| where is_cleared="true" AND isnotnull(clear_epoch) AND clear_epoch&gt;=info_min_time AND clear_epoch&lt;info_max_time
+| where (severity=4 OR severity=5) AND isnotnull(resolution_min)
+| eval _time=clear_epoch, severity_code="severity ".tostring(severity)
+| timechart span=1d avg(resolution_min) BY severity_code</query>
+          <earliest>$period.earliest$</earliest>
+          <latest>$period.latest$</latest>
+        </search>
+        <option name="charting.chart">line</option>
+      </chart>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>Coverage: status, assignee and clear timestamp</title>
+      <chart>
+        <search>
+          <query>index=cisco_nd alertType=anomaly
+| sort 0 -_time
+| dedup anomalyId startTs
+| eval anomaly_type=if(isnull(mnemonicTitle) OR len(trim(mnemonicTitle))=0,"(unknown)",mnemonicTitle)
+| eval fabric=if(isnull(fabricName) OR len(trim(fabricName))=0,"(no fabric)",fabricName)
+| eval owner=if(isnull(assignee) OR len(trim(assignee))=0 OR in(lower(trim(assignee)),"unassigned","none","null"),"(unassigned)",trim(assignee))
+| eval is_cleared=lower(tostring(cleared))
+| eval opened_epoch=coalesce(tonumber(epochStartTs)/1000,strptime(replace(startTs,"Z$","+0000"),"%Y-%m-%dT%H:%M:%S.%3N%z"),strptime(replace(startTs,"Z$","+0000"),"%Y-%m-%dT%H:%M:%S%z"))
+| eval clear_epoch=coalesce(strptime(replace(clearTs,"Z$","+0000"),"%Y-%m-%dT%H:%M:%S.%3N%z"),strptime(replace(clearTs,"Z$","+0000"),"%Y-%m-%dT%H:%M:%S%z"))
+| eval resolution_min=if(is_cleared="true" AND isnotnull(clear_epoch) AND isnotnull(opened_epoch) AND clear_epoch&gt;=opened_epoch,(clear_epoch-opened_epoch)/60,null())
+| eval owner_present=if(owner="(unassigned)",0,1)
+| eval clear_time_present=if(isnotnull(clear_epoch),1,0)
+| stats count AS observed_anomalies sum(owner_present) AS with_assignee count(eval(is_cleared="false")) AS observed_open count(eval(is_cleared="true")) AS observed_cleared count(eval(is_cleared="true" AND clear_time_present=1)) AS cleared_with_parseable_clear_time count(resolution_min) AS usable_resolution_samples
+| eval assignee_coverage_pct=round(100*with_assignee/observed_anomalies,1)
+| table observed_anomalies with_assignee assignee_coverage_pct observed_open observed_cleared cleared_with_parseable_clear_time usable_resolution_samples
+| fields observed_anomalies with_assignee observed_open observed_cleared cleared_with_parseable_clear_time usable_resolution_samples
+| transpose 0 column_name="Metric"
+| rename "row 1" AS Count</query>
+          <earliest>$period.earliest$</earliest>
+          <latest>$period.latest$</latest>
+        </search>
+        <option name="charting.chart">column</option>
+        <option name="refresh.display">progressbar</option>
+      </chart>
+    </panel>
+  </row>
+</form>

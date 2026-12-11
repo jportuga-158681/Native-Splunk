@@ -1,0 +1,65 @@
+<dashboard version="1.1" theme="dark">
+  <label>My Dashboard</label>
+  <description>Just showing off how to build a dashboard out of reports</description>
+  <row>
+    <panel>
+      <table>
+        <title>UC1 - Severe anomaly acknowledgement SLA breach (report)</title>
+        <search ref="UC1 - Severe anomaly acknowledgement SLA breach (report)"></search>
+        <option name="drilldown">none</option>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <table>
+        <title>UC2 - Find the change that probably triggered an incident</title>
+        <search ref="UC2 - Find the change that probably triggered an incident"></search>
+        <option name="drilldown">none</option>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <table>
+        <title>UC3 - Current security advisory exposure</title>
+        <search ref="UC3 - Current security advisory exposure"></search>
+        <option name="drilldown">none</option>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <table>
+        <title>UC4 - Risky administrative change outside approved window</title>
+        <search ref="UC4 - Risky administrative change outside approved window"></search>
+        <option name="drilldown">none</option>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>UC5 - Identify chronic or flapping network problems</title>
+      <table>
+        <search ref="UC5 - Recurring and flapping anomaly report"></search>
+        <option name="drilldown">none</option>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <table>
+        <search ref="UC6 - Measure acknowledgement and resolution performance"></search>
+        <option name="drilldown">none</option>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <chart>
+        <search ref="UC6 - Category vs Occurrences vs Ack"></search>
+        <option name="charting.drilldown">none</option>
+      </chart>
+    </panel>
+  </row>
+</dashboard>

@@ -1,0 +1,3610 @@
+{
+    "title": "Fake Company, Ltd - Network Operations",
+    "description": "Network operations, open backlogs, incident triage, and telemetry coverage for Nexus Dashboard.",
+    "inputs": {
+        "input_fc_operator_reset": {
+            "eventHandlers": [
+                {
+                    "options": {
+                        "tokens": [
+                            {
+                                "token": "fc_operator_actor",
+                                "value": "*"
+                            },
+                            {
+                                "token": "fc_operator_step",
+                                "value": "*"
+                            }
+                        ]
+                    },
+                    "type": "drilldown.setToken"
+                }
+            ],
+            "options": {
+                "label": "Show all audit actions"
+            },
+            "type": "input.button"
+        },
+        "input_fc_time_1": {
+            "options": {
+                "backgroundColor": "#FFFFFF",
+                "defaultValue": "0,now",
+                "token": "fc_triage_onset"
+            },
+            "title": "Time range",
+            "type": "input.timerange"
+        },
+        "input_fc_time_11": {
+            "options": {
+                "backgroundColor": "#FFFFFF",
+                "defaultValue": "0,now",
+                "token": "fc_follow_up_onset"
+            },
+            "title": "Time range",
+            "type": "input.timerange"
+        },
+        "input_fc_time_12": {
+            "options": {
+                "backgroundColor": "#FFFFFF",
+                "defaultValue": "-7d@h,now",
+                "token": "fc_operator_time"
+            },
+            "title": "Time range",
+            "type": "input.timerange"
+        },
+        "input_fc_time_4": {
+            "options": {
+                "backgroundColor": "#FFFFFF",
+                "defaultValue": "-24h@h,now",
+                "token": "fc_time_4"
+            },
+            "title": "Time range",
+            "type": "input.timerange"
+        },
+        "input_fc_time_5": {
+            "options": {
+                "backgroundColor": "#FFFFFF",
+                "defaultValue": "-24h@h,now",
+                "token": "fc_time_5"
+            },
+            "title": "Time range",
+            "type": "input.timerange"
+        },
+        "input_fc_time_7": {
+            "options": {
+                "backgroundColor": "#FFFFFF",
+                "defaultValue": "-24h@h,now",
+                "token": "fc_time_7"
+            },
+            "title": "Time range",
+            "type": "input.timerange"
+        },
+        "input_fc_time_8": {
+            "options": {
+                "backgroundColor": "#FFFFFF",
+                "defaultValue": "-24h@h,now",
+                "token": "fc_time_8"
+            },
+            "title": "Time range",
+            "type": "input.timerange"
+        },
+        "input_fc_time_9": {
+            "options": {
+                "backgroundColor": "#FFFFFF",
+                "defaultValue": "-24h@h,now",
+                "token": "fc_time_9"
+            },
+            "title": "Time range",
+            "type": "input.timerange"
+        }
+    },
+    "defaults": {
+        "dataSources": {}
+    },
+    "visualizations": {
+        "viz_10_company": {
+            "options": {
+                "backgroundColor": "transparent",
+                "fontColor": "#B9F1DD",
+                "fontSize": "default",
+                "markdown": "**Fake Company, Ltd**"
+            },
+            "type": "splunk.markdown"
+        },
+        "viz_10_head": {
+            "options": {
+                "fillColor": "#102B34",
+                "rx": 14,
+                "strokeOpacity": 0
+            },
+            "type": "splunk.rectangle"
+        },
+        "viz_10_intro": {
+            "options": {
+                "backgroundColor": "transparent",
+                "fontColor": "#DAEBE9",
+                "fontSize": "default",
+                "markdown": "Review telemetry collection issues reported by Nexus Dashboard and confirm live coverage in System Status."
+            },
+            "type": "splunk.markdown"
+        },
+        "viz_10_issues": {
+            "context": {
+                "reviewBackgroundColors": [
+                    {
+                        "match": "Recheck in ND",
+                        "value": "#F8E7D8"
+                    },
+                    {
+                        "match": "Review",
+                        "value": "#DDF5EC"
+                    }
+                ]
+            },
+            "dataSources": {
+                "primary": "ds_collection_issues_table"
+            },
+            "description": "Recheck in ND flags an issue last reported 24 hours ago or more. Check its current state in Nexus Dashboard under Admin → System Status → Telemetry.",
+            "options": {
+                "backgroundColor": "#FFFFFF",
+                "columnFormat": {
+                    "Affected nodes": {
+                        "width": 170
+                    },
+                    "Anomaly ID": {
+                        "width": 145
+                    },
+                    "Collection issue": {
+                        "width": 220
+                    },
+                    "Detail": {
+                        "width": 318
+                    },
+                    "Fabric": {
+                        "width": 115
+                    },
+                    "Last reported": {
+                        "width": 176
+                    },
+                    "Report age": {
+                        "width": 94
+                    },
+                    "Review": {
+                        "rowBackgroundColors": "> table | seriesByName(\"Review\") | matchValue(reviewBackgroundColors)",
+                        "width": 128
+                    }
+                },
+                "count": 12,
+                "fontSize": "small",
+                "headerVisibility": "fixed",
+                "tableFormat": {
+                    "headerBackgroundColor": "#DDF5EC",
+                    "headerColor": "#102B34"
+                }
+            },
+            "title": "Open telemetry collection issues",
+            "type": "splunk.table"
+        },
+        "viz_10_logo": {
+            "options": {
+                "preserveAspectRatio": true,
+                "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFAAAABQBAMAAAB8P++eAAAAMFBMVEW48NwPKjPC/OcAAACNvbGx9ei689/v/fl///+Swra6898cOUBSeHZ1oZmqqqqq/6p9sKN6AAAAEHRSTlP+//4A/xipDAL/T////wMDpHHzyQAAAlJJREFUeNrtl89rE0EUx787s0kajcIcBAm6hmUVQYtIDiKhGnsqSkvw4CmHIN4ELz148dizh+IfECR/wAY9Fq1iEUHwB61GkWTVll60WZvmIFl3PSTZbu1k54EeBH2n2eEz35l5782bWS0PYKkw4VYht6R2slwDoANghdmyMYKDZ5yp5RyAZ6FPX7q14Y4CA/dr8f05B1oepXtfmogz88JKDzybaIw/iOXQ7lrFho7z7xQc8KFlgWd98VAFBtZ6wA9tLrsqEO2pMX52/1Mlh2Dru/b5iK8GkTP4k4RLADfz7BVItg8lGphgl2ngUbZIAz38tz9iWtiwK/3GHj/lgL1w+p/Vjzd+AUU4lmccjK8Ov04PDgobduwoAKy2a+oQrER7TxRHgwpBOSgRlIO1OPcIIHPTBgBvUQAI5mwAwIIEHEsDAHynXgHaZr+/KQF5xgnbgUtZI4B0jgj2QARj3ZOIA/XodOtExR91IUR9XpGPIpJXUVf91mb+VjDqx36aLahB73ZMlHZEJrXtO05aYxXo3o2JTDRxsXeVoGgD6AohoqEP15IGWHKQ/88722O+tWIU39hEh/vXqZGRSMqrmURSXs0kkqEf79jwItddujBo7CopJuBHsp8NC0Dz3766rtKwY6xIPIQ8aJBAF8kc6fhX2Cna1B36I+7T8bcE8IDOMx3Cc4+VUsw/PKkWtF47DNaGct+sNQmGR2tKSWsmA4bezLIZz5kTazYYcH96LpY0p1YKgJYHmD9bNpxR6zMuPhv8VCBYunbl4MtRb9atXvkxgJ+MsaCwSmPC9wAAAABJRU5ErkJggg==",
+                "title": "Fake Company, Ltd FC logo"
+            },
+            "type": "splunk.image"
+        },
+        "viz_10_metric0": {
+            "dataSources": {
+                "primary": "ds_collection_issues_summary"
+            },
+            "options": {
+                "backgroundColor": "#DDF5EC",
+                "majorColor": "#102B34",
+                "majorFontSize": 36,
+                "majorValue": "> primary | seriesByName(\"open_issues\") | lastPoint()",
+                "majorValueField": "open_issues",
+                "showSparkline": false,
+                "showTrendIndicator": false
+            },
+            "title": "Open collection issues",
+            "type": "splunk.singlevalue"
+        },
+        "viz_10_metric1": {
+            "dataSources": {
+                "primary": "ds_collection_issues_summary"
+            },
+            "options": {
+                "backgroundColor": "#FFFFFF",
+                "majorColor": "#102B34",
+                "majorFontSize": 36,
+                "majorValue": "> primary | seriesByName(\"affected_fabrics\") | lastPoint()",
+                "majorValueField": "affected_fabrics",
+                "showSparkline": false,
+                "showTrendIndicator": false
+            },
+            "title": "Fabrics with open issues",
+            "type": "splunk.singlevalue"
+        },
+        "viz_10_metric2": {
+            "dataSources": {
+                "primary": "ds_collection_issues_summary"
+            },
+            "options": {
+                "backgroundColor": "#FFFFFF",
+                "majorColor": "#783B20",
+                "majorFontSize": 36,
+                "majorValue": "> primary | seriesByName(\"needs_recheck\") | lastPoint()",
+                "majorValueField": "needs_recheck",
+                "showSparkline": false,
+                "showTrendIndicator": false
+            },
+            "title": "Open issues to recheck",
+            "type": "splunk.singlevalue"
+        },
+        "viz_10_metric3": {
+            "dataSources": {
+                "primary": "ds_summary_10"
+            },
+            "options": {
+                "backgroundColor": "#FFFFFF",
+                "majorColor": "#102B34",
+                "majorFontSize": 23,
+                "majorValue": "> primary | seriesByName(\"feed_status\") | lastPoint()",
+                "majorValueField": "feed_status",
+                "showSparkline": false,
+                "showTrendIndicator": false,
+                "underLabel": "Fresh if the latest check is within 15 min"
+            },
+            "title": "Periodic check feed",
+            "type": "splunk.singlevalue"
+        },
+        "viz_10_report": {
+            "options": {
+                "backgroundColor": "#B9F1DD",
+                "fontColor": "#102B34",
+                "fontSize": "default",
+                "markdown": "**Telemetry triage**"
+            },
+            "type": "splunk.markdown"
+        },
+        "viz_10_table": {
+            "dataSources": {
+                "primary": "ds_table_10"
+            },
+            "description": "Reported by the optional collector. A check is stale after 15 minutes.",
+            "hideWhenNoData": true,
+            "options": {
+                "backgroundColor": "#FFFFFF",
+                "columnFormat": {
+                    "Age (min)": {
+                        "width": 86
+                    },
+                    "Coverage": {
+                        "width": 120
+                    },
+                    "Detail": {
+                        "width": 320
+                    },
+                    "Fabric": {
+                        "width": 140
+                    },
+                    "Last OK check": {
+                        "width": 168
+                    },
+                    "Last check": {
+                        "width": 168
+                    },
+                    "Last received": {
+                        "width": 168
+                    },
+                    "Scope": {
+                        "width": 85
+                    },
+                    "Switch": {
+                        "width": 145
+                    }
+                },
+                "count": 12,
+                "fontSize": "small",
+                "headerVisibility": "fixed",
+                "tableFormat": {
+                    "headerBackgroundColor": "#DDF5EC",
+                    "headerColor": "#102B34"
+                }
+            },
+            "title": "Received periodic telemetry checks",
+            "type": "splunk.table"
+        },
+        "viz_10_title": {
+            "options": {
+                "backgroundColor": "transparent",
+                "fontColor": "#FFFFFF",
+                "fontSize": "large",
+                "markdown": "# Monitoring Coverage"
+            },
+            "type": "splunk.markdown"
+        },
+        "viz_11_company": {
+            "options": {
+                "backgroundColor": "transparent",
+                "fontColor": "#B9F1DD",
+                "fontSize": "default",
+                "markdown": "**Fake Company, Ltd**"
+            },
+            "type": "splunk.markdown"
+        },
+        "viz_11_exceptions": {
+            "dataSources": {
+                "primary": "ds_triage_exceptions"
+            },
+            "description": "An operator closed the investigation and Nexus Dashboard still reports the condition as active.",
+            "options": {
+                "backgroundColor": "#FFFFFF",
+                "columnFormat": {
+                    "Acknowledgement": {
+                        "width": 130
+                    },
+                    "Age (min)": {
+                        "width": 86
+                    },
+                    "Anomaly": {
+                        "width": 220
+                    },
+                    "Anomaly ID": {
+                        "width": 155
+                    },
+                    "Assigned to": {
+                        "width": 135
+                    },
+                    "Details": {
+                        "width": 220
+                    },
+                    "Fabric": {
+                        "width": 110
+                    },
+                    "Last event": {
+                        "width": 155
+                    },
+                    "Onset": {
+                        "width": 155
+                    },
+                    "Severity": {
+                        "width": 80
+                    }
+                },
+                "count": 7,
+                "fontSize": "small",
+                "headerVisibility": "fixed",
+                "tableFormat": {
+                    "headerBackgroundColor": "#DDF5EC",
+                    "headerColor": "#102B34"
+                }
+            },
+            "title": "Closed but still active",
+            "type": "splunk.table"
+        },
+        "viz_11_head": {
+            "options": {
+                "fillColor": "#102B34",
+                "rx": 14,
+                "strokeOpacity": 0
+            },
+            "type": "splunk.rectangle"
+        },
+        "viz_11_intro": {
+            "options": {
+                "backgroundColor": "transparent",
+                "fontColor": "#DAEBE9",
+                "fontSize": "default",
+                "markdown": "Investigations needing follow-up and closure exceptions. The time range filters by anomaly onset."
+            },
+            "type": "splunk.markdown"
+        },
+        "viz_11_logo": {
+            "options": {
+                "preserveAspectRatio": true,
+                "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFAAAABQBAMAAAB8P++eAAAAMFBMVEW48NwPKjPC/OcAAACNvbGx9ei689/v/fl///+Swra6898cOUBSeHZ1oZmqqqqq/6p9sKN6AAAAEHRSTlP+//4A/xipDAL/T////wMDpHHzyQAAAlJJREFUeNrtl89rE0EUx787s0kajcIcBAm6hmUVQYtIDiKhGnsqSkvw4CmHIN4ELz148dizh+IfECR/wAY9Fq1iEUHwB61GkWTVll60WZvmIFl3PSTZbu1k54EeBH2n2eEz35l5782bWS0PYKkw4VYht6R2slwDoANghdmyMYKDZ5yp5RyAZ6FPX7q14Y4CA/dr8f05B1oepXtfmogz88JKDzybaIw/iOXQ7lrFho7z7xQc8KFlgWd98VAFBtZ6wA9tLrsqEO2pMX52/1Mlh2Dru/b5iK8GkTP4k4RLADfz7BVItg8lGphgl2ngUbZIAz38tz9iWtiwK/3GHj/lgL1w+p/Vjzd+AUU4lmccjK8Ov04PDgobduwoAKy2a+oQrER7TxRHgwpBOSgRlIO1OPcIIHPTBgBvUQAI5mwAwIIEHEsDAHynXgHaZr+/KQF5xgnbgUtZI4B0jgj2QARj3ZOIA/XodOtExR91IUR9XpGPIpJXUVf91mb+VjDqx36aLahB73ZMlHZEJrXtO05aYxXo3o2JTDRxsXeVoGgD6AohoqEP15IGWHKQ/88722O+tWIU39hEh/vXqZGRSMqrmURSXs0kkqEf79jwItddujBo7CopJuBHsp8NC0Dz3766rtKwY6xIPIQ8aJBAF8kc6fhX2Cna1B36I+7T8bcE8IDOMx3Cc4+VUsw/PKkWtF47DNaGct+sNQmGR2tKSWsmA4bezLIZz5kTazYYcH96LpY0p1YKgJYHmD9bNpxR6zMuPhv8VCBYunbl4MtRb9atXvkxgJ+MsaCwSmPC9wAAAABJRU5ErkJggg==",
+                "title": "Fake Company, Ltd FC logo"
+            },
+            "type": "splunk.image"
+        },
+        "viz_11_metric0": {
+            "dataSources": {
+                "primary": "ds_triage_follow_up_summary"
+            },
+            "options": {
+                "backgroundColor": "#DDF5EC",
+                "majorColor": "#102B34",
+                "majorFontSize": 36,
+                "majorValue": "> primary | seriesByName(\"in_progress\") | lastPoint()",
+                "majorValueField": "in_progress",
+                "showSparkline": false,
+                "showTrendIndicator": false
+            },
+            "title": "In progress",
+            "type": "splunk.singlevalue"
+        },
+        "viz_11_metric1": {
+            "dataSources": {
+                "primary": "ds_triage_follow_up_summary"
+            },
+            "options": {
+                "backgroundColor": "#FFFFFF",
+                "majorColor": "#102B34",
+                "majorFontSize": 36,
+                "majorValue": "> primary | seriesByName(\"unassigned\") | lastPoint()",
+                "majorValueField": "unassigned",
+                "showSparkline": false,
+                "showTrendIndicator": false
+            },
+            "title": "Unassigned",
+            "type": "splunk.singlevalue"
+        },
+        "viz_11_metric2": {
+            "dataSources": {
+                "primary": "ds_triage_follow_up_summary"
+            },
+            "options": {
+                "backgroundColor": "#FFFFFF",
+                "majorColor": "#A35425",
+                "majorFontSize": 36,
+                "majorValue": "> primary | seriesByName(\"closed_active\") | lastPoint()",
+                "majorValueField": "closed_active",
+                "showSparkline": false,
+                "showTrendIndicator": false
+            },
+            "title": "Closed but still active",
+            "type": "splunk.singlevalue"
+        },
+        "viz_11_report": {
+            "options": {
+                "backgroundColor": "transparent",
+                "fontColor": "#102B34",
+                "fontSize": "default",
+                "markdown": "[**Open in ND ↗**](/anomalies) to assign an owner or update verification status. Match the fabric, anomaly, and onset. For acknowledged cases, select **Acknowledged** in ND."
+            },
+            "type": "splunk.markdown"
+        },
+        "viz_11_table": {
+            "dataSources": {
+                "primary": "ds_triage_follow_up"
+            },
+            "description": "Includes acknowledged active anomalies, cleared investigations awaiting closure, and records without enough data to determine the acknowledgement deadline.",
+            "options": {
+                "backgroundColor": "#FFFFFF",
+                "columnFormat": {
+                    "Ack SLA": {
+                        "width": 110
+                    },
+                    "Ack target (min)": {
+                        "width": 115
+                    },
+                    "Acknowledgement": {
+                        "width": 130
+                    },
+                    "Age (min)": {
+                        "width": 86
+                    },
+                    "Anomaly": {
+                        "width": 220
+                    },
+                    "Anomaly ID": {
+                        "width": 155
+                    },
+                    "Assigned to": {
+                        "width": 135
+                    },
+                    "Details": {
+                        "width": 220
+                    },
+                    "Detection": {
+                        "width": 90
+                    },
+                    "Fabric": {
+                        "width": 110
+                    },
+                    "Last event": {
+                        "width": 155
+                    },
+                    "Onset": {
+                        "width": 155
+                    },
+                    "Severity": {
+                        "width": 80
+                    },
+                    "Verification": {
+                        "width": 105
+                    }
+                },
+                "count": 12,
+                "fontSize": "small",
+                "headerVisibility": "fixed",
+                "tableFormat": {
+                    "headerBackgroundColor": "#DDF5EC",
+                    "headerColor": "#102B34"
+                }
+            },
+            "title": "Investigations needing follow-up",
+            "type": "splunk.table"
+        },
+        "viz_11_title": {
+            "options": {
+                "backgroundColor": "transparent",
+                "fontColor": "#FFFFFF",
+                "fontSize": "large",
+                "markdown": "# Investigation Follow-up"
+            },
+            "type": "splunk.markdown"
+        },
+        "viz_12_actions": {
+            "dataSources": {
+                "primary": "ds_operator_actions_chart"
+            },
+            "description": "Distinct case references per operator and action. Click a bar to filter the audit details.",
+            "eventHandlers": [
+                {
+                    "options": {
+                        "tokens": [
+                            {
+                                "key": "row.Operator.value",
+                                "token": "fc_operator_actor"
+                            },
+                            {
+                                "key": "name",
+                                "token": "fc_operator_step"
+                            }
+                        ]
+                    },
+                    "type": "drilldown.setToken"
+                }
+            ],
+            "options": {
+                "backgroundColor": "#FFFFFF",
+                "legendDisplay": "top",
+                "seriesColors": [
+                    "#087E74",
+                    "#516D90",
+                    "#9B592B"
+                ],
+                "stackMode": "auto",
+                "xField": "Operator"
+            },
+            "title": "Cases handled by operator",
+            "type": "splunk.bar"
+        },
+        "viz_12_company": {
+            "options": {
+                "backgroundColor": "transparent",
+                "fontColor": "#B9F1DD",
+                "fontSize": "default",
+                "markdown": "**Fake Company, Ltd**"
+            },
+            "type": "splunk.markdown"
+        },
+        "viz_12_details": {
+            "dataSources": {
+                "primary": "ds_operator_action_details"
+            },
+            "description": "Case references come from the affected resource in the audit log. A fabric marked (matched) comes from a Nexus Dashboard anomaly with the same ID. Chart counts use only identifiable cases.",
+            "options": {
+                "backgroundColor": "#FFFFFF",
+                "columnFormat": {
+                    "Action": {
+                        "width": 190
+                    },
+                    "Audit detail": {
+                        "width": 373
+                    },
+                    "Case references": {
+                        "width": 230
+                    },
+                    "Fabric": {
+                        "width": 165
+                    },
+                    "Identified cases": {
+                        "width": 122
+                    },
+                    "Operator": {
+                        "width": 130
+                    },
+                    "Time": {
+                        "width": 160
+                    }
+                },
+                "count": 12,
+                "fontSize": "small",
+                "headerVisibility": "fixed",
+                "tableFormat": {
+                    "headerBackgroundColor": "#DDF5EC",
+                    "headerColor": "#102B34"
+                }
+            },
+            "title": "Case audit details",
+            "type": "splunk.table"
+        },
+        "viz_12_head": {
+            "options": {
+                "fillColor": "#102B34",
+                "rx": 14,
+                "strokeOpacity": 0
+            },
+            "type": "splunk.rectangle"
+        },
+        "viz_12_intro": {
+            "options": {
+                "backgroundColor": "transparent",
+                "fontColor": "#DAEBE9",
+                "fontSize": "default",
+                "markdown": "Review who acknowledged, started or closed anomaly investigations, and who owns the open backlog."
+            },
+            "type": "splunk.markdown"
+        },
+        "viz_12_logo": {
+            "options": {
+                "preserveAspectRatio": true,
+                "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFAAAABQBAMAAAB8P++eAAAAMFBMVEW48NwPKjPC/OcAAACNvbGx9ei689/v/fl///+Swra6898cOUBSeHZ1oZmqqqqq/6p9sKN6AAAAEHRSTlP+//4A/xipDAL/T////wMDpHHzyQAAAlJJREFUeNrtl89rE0EUx787s0kajcIcBAm6hmUVQYtIDiKhGnsqSkvw4CmHIN4ELz148dizh+IfECR/wAY9Fq1iEUHwB61GkWTVll60WZvmIFl3PSTZbu1k54EeBH2n2eEz35l5782bWS0PYKkw4VYht6R2slwDoANghdmyMYKDZ5yp5RyAZ6FPX7q14Y4CA/dr8f05B1oepXtfmogz88JKDzybaIw/iOXQ7lrFho7z7xQc8KFlgWd98VAFBtZ6wA9tLrsqEO2pMX52/1Mlh2Dru/b5iK8GkTP4k4RLADfz7BVItg8lGphgl2ngUbZIAz38tz9iWtiwK/3GHj/lgL1w+p/Vjzd+AUU4lmccjK8Ov04PDgobduwoAKy2a+oQrER7TxRHgwpBOSgRlIO1OPcIIHPTBgBvUQAI5mwAwIIEHEsDAHynXgHaZr+/KQF5xgnbgUtZI4B0jgj2QARj3ZOIA/XodOtExR91IUR9XpGPIpJXUVf91mb+VjDqx36aLahB73ZMlHZEJrXtO05aYxXo3o2JTDRxsXeVoGgD6AohoqEP15IGWHKQ/88722O+tWIU39hEh/vXqZGRSMqrmURSXs0kkqEf79jwItddujBo7CopJuBHsp8NC0Dz3766rtKwY6xIPIQ8aJBAF8kc6fhX2Cna1B36I+7T8bcE8IDOMx3Cc4+VUsw/PKkWtF47DNaGct+sNQmGR2tKSWsmA4bezLIZz5kTazYYcH96LpY0p1YKgJYHmD9bNpxR6zMuPhv8VCBYunbl4MtRb9atXvkxgJ+MsaCwSmPC9wAAAABJRU5ErkJggg==",
+                "title": "Fake Company, Ltd FC logo"
+            },
+            "type": "splunk.image"
+        },
+        "viz_12_owners": {
+            "dataSources": {
+                "primary": "ds_operator_current_owners"
+            },
+            "description": "Current snapshot from the latest retained anomaly records. The audit time range applies to the chart on the left and the audit details.",
+            "options": {
+                "backgroundColor": "#FFFFFF",
+                "legendDisplay": "off",
+                "seriesColors": [
+                    "#087E74"
+                ],
+                "xField": "Current owner"
+            },
+            "title": "Open cases by current owner",
+            "type": "splunk.bar"
+        },
+        "viz_12_report": {
+            "options": {
+                "backgroundColor": "#B9F1DD",
+                "fontColor": "#102B34",
+                "fontSize": "default",
+                "markdown": "**Anomaly audit history**"
+            },
+            "type": "splunk.markdown"
+        },
+        "viz_12_title": {
+            "options": {
+                "backgroundColor": "transparent",
+                "fontColor": "#FFFFFF",
+                "fontSize": "large",
+                "markdown": "# Operator Activity"
+            },
+            "type": "splunk.markdown"
+        },
+        "viz_1_company": {
+            "options": {
+                "backgroundColor": "transparent",
+                "fontColor": "#B9F1DD",
+                "fontSize": "default",
+                "markdown": "**Fake Company, Ltd**"
+            },
+            "type": "splunk.markdown"
+        },
+        "viz_1_head": {
+            "options": {
+                "fillColor": "#102B34",
+                "rx": 14,
+                "strokeOpacity": 0
+            },
+            "type": "splunk.rectangle"
+        },
+        "viz_1_intro": {
+            "options": {
+                "backgroundColor": "transparent",
+                "fontColor": "#DAEBE9",
+                "fontSize": "default",
+                "markdown": "Unacknowledged major and critical anomalies. The time range filters by anomaly onset."
+            },
+            "type": "splunk.markdown"
+        },
+        "viz_1_logo": {
+            "options": {
+                "preserveAspectRatio": true,
+                "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFAAAABQBAMAAAB8P++eAAAAMFBMVEW48NwPKjPC/OcAAACNvbGx9ei689/v/fl///+Swra6898cOUBSeHZ1oZmqqqqq/6p9sKN6AAAAEHRSTlP+//4A/xipDAL/T////wMDpHHzyQAAAlJJREFUeNrtl89rE0EUx787s0kajcIcBAm6hmUVQYtIDiKhGnsqSkvw4CmHIN4ELz148dizh+IfECR/wAY9Fq1iEUHwB61GkWTVll60WZvmIFl3PSTZbu1k54EeBH2n2eEz35l5782bWS0PYKkw4VYht6R2slwDoANghdmyMYKDZ5yp5RyAZ6FPX7q14Y4CA/dr8f05B1oepXtfmogz88JKDzybaIw/iOXQ7lrFho7z7xQc8KFlgWd98VAFBtZ6wA9tLrsqEO2pMX52/1Mlh2Dru/b5iK8GkTP4k4RLADfz7BVItg8lGphgl2ngUbZIAz38tz9iWtiwK/3GHj/lgL1w+p/Vjzd+AUU4lmccjK8Ov04PDgobduwoAKy2a+oQrER7TxRHgwpBOSgRlIO1OPcIIHPTBgBvUQAI5mwAwIIEHEsDAHynXgHaZr+/KQF5xgnbgUtZI4B0jgj2QARj3ZOIA/XodOtExR91IUR9XpGPIpJXUVf91mb+VjDqx36aLahB73ZMlHZEJrXtO05aYxXo3o2JTDRxsXeVoGgD6AohoqEP15IGWHKQ/88722O+tWIU39hEh/vXqZGRSMqrmURSXs0kkqEf79jwItddujBo7CopJuBHsp8NC0Dz3766rtKwY6xIPIQ8aJBAF8kc6fhX2Cna1B36I+7T8bcE8IDOMx3Cc4+VUsw/PKkWtF47DNaGct+sNQmGR2tKSWsmA4bezLIZz5kTazYYcH96LpY0p1YKgJYHmD9bNpxR6zMuPhv8VCBYunbl4MtRb9atXvkxgJ+MsaCwSmPC9wAAAABJRU5ErkJggg==",
+                "title": "Fake Company, Ltd FC logo"
+            },
+            "type": "splunk.image"
+        },
+        "viz_1_metric0": {
+            "dataSources": {
+                "primary": "ds_summary_1"
+            },
+            "options": {
+                "backgroundColor": "#DDF5EC",
+                "majorColor": "#102B34",
+                "majorFontSize": 36,
+                "majorValue": "> primary | seriesByName(\"within_sla\") | lastPoint()",
+                "majorValueField": "within_sla",
+                "showSparkline": false,
+                "showTrendIndicator": false
+            },
+            "title": "Within ack SLA",
+            "type": "splunk.singlevalue"
+        },
+        "viz_1_metric1": {
+            "dataSources": {
+                "primary": "ds_summary_1"
+            },
+            "options": {
+                "backgroundColor": "#FFFFFF",
+                "majorColor": "#A35425",
+                "majorFontSize": 36,
+                "majorValue": "> primary | seriesByName(\"sla_breaches\") | lastPoint()",
+                "majorValueField": "sla_breaches",
+                "showSparkline": false,
+                "showTrendIndicator": false
+            },
+            "title": "Ack SLA breaches",
+            "type": "splunk.singlevalue"
+        },
+        "viz_1_metric2": {
+            "dataSources": {
+                "primary": "ds_summary_1"
+            },
+            "options": {
+                "backgroundColor": "#FFFFFF",
+                "majorColor": "#102B34",
+                "majorFontSize": 36,
+                "majorValue": "> primary | seriesByName(\"unassigned\") | lastPoint()",
+                "majorValueField": "unassigned",
+                "showSparkline": false,
+                "showTrendIndicator": false
+            },
+            "title": "Unassigned awaiting ack",
+            "type": "splunk.singlevalue"
+        },
+        "viz_1_overdue": {
+            "dataSources": {
+                "primary": "ds_triage_overdue"
+            },
+            "description": "Active anomalies at or beyond their acknowledgement deadline. Critical anomalies appear first.",
+            "options": {
+                "backgroundColor": "#FFFFFF",
+                "columnFormat": {
+                    "Ack target (min)": {
+                        "width": 115
+                    },
+                    "Age (min)": {
+                        "width": 86
+                    },
+                    "Anomaly": {
+                        "width": 220
+                    },
+                    "Anomaly ID": {
+                        "width": 155
+                    },
+                    "Assigned to": {
+                        "width": 135
+                    },
+                    "Details": {
+                        "width": 220
+                    },
+                    "Fabric": {
+                        "width": 110
+                    },
+                    "Min overdue": {
+                        "width": 110
+                    },
+                    "Onset": {
+                        "width": 162
+                    },
+                    "Severity": {
+                        "width": 80
+                    },
+                    "Verification": {
+                        "width": 108
+                    }
+                },
+                "count": 50,
+                "fontSize": "small",
+                "headerVisibility": "fixed",
+                "tableFormat": {
+                    "headerBackgroundColor": "#DDF5EC",
+                    "headerColor": "#102B34"
+                }
+            },
+            "title": "Unacknowledged · SLA breached",
+            "type": "splunk.table"
+        },
+        "viz_1_report": {
+            "options": {
+                "backgroundColor": "#B9F1DD",
+                "fontColor": "#102B34",
+                "fontSize": "default",
+                "markdown": "[**Open ND Anomalies ↗**](/anomalies)"
+            },
+            "type": "splunk.markdown"
+        },
+        "viz_1_sla": {
+            "options": {
+                "backgroundColor": "#DDF5EC",
+                "fontColor": "#102B34",
+                "fontSize": "default",
+                "markdown": "**Ack SLA**\n- Critical  15 min\n- Major    30 min"
+            },
+            "type": "splunk.markdown"
+        },
+        "viz_1_table": {
+            "dataSources": {
+                "primary": "ds_table_1"
+            },
+            "description": "Active anomalies with time remaining to acknowledge. Closest deadlines appear first.",
+            "options": {
+                "backgroundColor": "#FFFFFF",
+                "columnFormat": {
+                    "Ack target (min)": {
+                        "width": 115
+                    },
+                    "Age (min)": {
+                        "width": 86
+                    },
+                    "Anomaly": {
+                        "width": 220
+                    },
+                    "Anomaly ID": {
+                        "width": 155
+                    },
+                    "Assigned to": {
+                        "width": 135
+                    },
+                    "Details": {
+                        "width": 220
+                    },
+                    "Fabric": {
+                        "width": 110
+                    },
+                    "Min remaining": {
+                        "width": 110
+                    },
+                    "Onset": {
+                        "width": 162
+                    },
+                    "Severity": {
+                        "width": 80
+                    },
+                    "Verification": {
+                        "width": 108
+                    }
+                },
+                "count": 8,
+                "fontSize": "small",
+                "headerVisibility": "fixed",
+                "tableFormat": {
+                    "headerBackgroundColor": "#DDF5EC",
+                    "headerColor": "#102B34"
+                }
+            },
+            "title": "Unacknowledged · Within SLA",
+            "type": "splunk.table"
+        },
+        "viz_1_title": {
+            "options": {
+                "backgroundColor": "transparent",
+                "fontColor": "#FFFFFF",
+                "fontSize": "large",
+                "markdown": "# Anomaly Triage"
+            },
+            "type": "splunk.markdown"
+        },
+        "viz_3_company": {
+            "options": {
+                "backgroundColor": "transparent",
+                "fontColor": "#B9F1DD",
+                "fontSize": "default",
+                "markdown": "**Fake Company, Ltd**"
+            },
+            "type": "splunk.markdown"
+        },
+        "viz_3_head": {
+            "options": {
+                "fillColor": "#102B34",
+                "rx": 14,
+                "strokeOpacity": 0
+            },
+            "type": "splunk.rectangle"
+        },
+        "viz_3_intro": {
+            "options": {
+                "backgroundColor": "transparent",
+                "fontColor": "#DAEBE9",
+                "fontSize": "default",
+                "markdown": "Still-open security advisories with affected fabrics, nodes, and compensating controls."
+            },
+            "type": "splunk.markdown"
+        },
+        "viz_3_logo": {
+            "options": {
+                "preserveAspectRatio": true,
+                "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFAAAABQBAMAAAB8P++eAAAAMFBMVEW48NwPKjPC/OcAAACNvbGx9ei689/v/fl///+Swra6898cOUBSeHZ1oZmqqqqq/6p9sKN6AAAAEHRSTlP+//4A/xipDAL/T////wMDpHHzyQAAAlJJREFUeNrtl89rE0EUx787s0kajcIcBAm6hmUVQYtIDiKhGnsqSkvw4CmHIN4ELz148dizh+IfECR/wAY9Fq1iEUHwB61GkWTVll60WZvmIFl3PSTZbu1k54EeBH2n2eEz35l5782bWS0PYKkw4VYht6R2slwDoANghdmyMYKDZ5yp5RyAZ6FPX7q14Y4CA/dr8f05B1oepXtfmogz88JKDzybaIw/iOXQ7lrFho7z7xQc8KFlgWd98VAFBtZ6wA9tLrsqEO2pMX52/1Mlh2Dru/b5iK8GkTP4k4RLADfz7BVItg8lGphgl2ngUbZIAz38tz9iWtiwK/3GHj/lgL1w+p/Vjzd+AUU4lmccjK8Ov04PDgobduwoAKy2a+oQrER7TxRHgwpBOSgRlIO1OPcIIHPTBgBvUQAI5mwAwIIEHEsDAHynXgHaZr+/KQF5xgnbgUtZI4B0jgj2QARj3ZOIA/XodOtExR91IUR9XpGPIpJXUVf91mb+VjDqx36aLahB73ZMlHZEJrXtO05aYxXo3o2JTDRxsXeVoGgD6AohoqEP15IGWHKQ/88722O+tWIU39hEh/vXqZGRSMqrmURSXs0kkqEf79jwItddujBo7CopJuBHsp8NC0Dz3766rtKwY6xIPIQ8aJBAF8kc6fhX2Cna1B36I+7T8bcE8IDOMx3Cc4+VUsw/PKkWtF47DNaGct+sNQmGR2tKSWsmA4bezLIZz5kTazYYcH96LpY0p1YKgJYHmD9bNpxR6zMuPhv8VCBYunbl4MtRb9atXvkxgJ+MsaCwSmPC9wAAAABJRU5ErkJggg==",
+                "title": "Fake Company, Ltd FC logo"
+            },
+            "type": "splunk.image"
+        },
+        "viz_3_metric0": {
+            "dataSources": {
+                "primary": "ds_summary_3"
+            },
+            "options": {
+                "backgroundColor": "#DDF5EC",
+                "majorColor": "#102B34",
+                "majorFontSize": 36,
+                "majorValue": "> primary | seriesByName(\"advisories\") | lastPoint()",
+                "majorValueField": "advisories",
+                "showSparkline": false,
+                "showTrendIndicator": false
+            },
+            "title": "Unique advisories",
+            "type": "splunk.singlevalue"
+        },
+        "viz_3_metric1": {
+            "dataSources": {
+                "primary": "ds_summary_3"
+            },
+            "options": {
+                "backgroundColor": "#FFFFFF",
+                "majorColor": "#102B34",
+                "majorFontSize": 36,
+                "majorValue": "> primary | seriesByName(\"fabrics\") | lastPoint()",
+                "majorValueField": "fabrics",
+                "showSparkline": false,
+                "showTrendIndicator": false
+            },
+            "title": "Affected fabrics",
+            "type": "splunk.singlevalue"
+        },
+        "viz_3_metric2": {
+            "dataSources": {
+                "primary": "ds_summary_3"
+            },
+            "options": {
+                "backgroundColor": "#FFFFFF",
+                "majorColor": "#A35425",
+                "majorFontSize": 36,
+                "majorValue": "> primary | seriesByName(\"active_exposures\") | lastPoint()",
+                "majorValueField": "active_exposures",
+                "showSparkline": false,
+                "showTrendIndicator": false
+            },
+            "title": "Active advisory–fabric pairs",
+            "type": "splunk.singlevalue"
+        },
+        "viz_3_report": {
+            "options": {
+                "backgroundColor": "#B9F1DD",
+                "fontColor": "#102B34",
+                "fontSize": "default",
+                "markdown": "**Current backlog**"
+            },
+            "type": "splunk.markdown"
+        },
+        "viz_3_table": {
+            "dataSources": {
+                "primary": "ds_table_3"
+            },
+            "options": {
+                "backgroundColor": "#FFFFFF",
+                "columnFormat": {
+                    "Advisory ID": {
+                        "width": 205
+                    },
+                    "Affected nodes": {
+                        "width": 185
+                    },
+                    "CVEs": {
+                        "width": 172
+                    },
+                    "CVSS": {
+                        "width": 74
+                    },
+                    "Compensating control": {
+                        "width": 153
+                    },
+                    "Description": {
+                        "width": 260
+                    },
+                    "Fabric": {
+                        "width": 118
+                    },
+                    "First raised": {
+                        "width": 158
+                    },
+                    "Severity": {
+                        "width": 91
+                    },
+                    "Status": {
+                        "width": 104
+                    }
+                },
+                "count": 12,
+                "fontSize": "small",
+                "headerVisibility": "fixed",
+                "tableFormat": {
+                    "headerBackgroundColor": "#DDF5EC",
+                    "headerColor": "#102B34"
+                }
+            },
+            "title": "Uncleared advisories by fabric",
+            "type": "splunk.table"
+        },
+        "viz_3_title": {
+            "options": {
+                "backgroundColor": "transparent",
+                "fontColor": "#FFFFFF",
+                "fontSize": "large",
+                "markdown": "# Security Advisory Exposure"
+            },
+            "type": "splunk.markdown"
+        },
+        "viz_4_chart": {
+            "dataSources": {
+                "primary": "ds_chart_4"
+            },
+            "options": {
+                "backgroundColor": "#FFFFFF",
+                "legendDisplay": "off",
+                "seriesColors": [
+                    "#087E74",
+                    "#516D90"
+                ],
+                "xField": "Action"
+            },
+            "title": "Most frequent actions",
+            "type": "splunk.bar"
+        },
+        "viz_4_company": {
+            "options": {
+                "backgroundColor": "transparent",
+                "fontColor": "#B9F1DD",
+                "fontSize": "default",
+                "markdown": "**Fake Company, Ltd**"
+            },
+            "type": "splunk.markdown"
+        },
+        "viz_4_head": {
+            "options": {
+                "fillColor": "#102B34",
+                "rx": 14,
+                "strokeOpacity": 0
+            },
+            "type": "splunk.rectangle"
+        },
+        "viz_4_intro": {
+            "options": {
+                "backgroundColor": "transparent",
+                "fontColor": "#DAEBE9",
+                "fontSize": "default",
+                "markdown": "Administrative changes during production hours"
+            },
+            "type": "splunk.markdown"
+        },
+        "viz_4_logo": {
+            "options": {
+                "preserveAspectRatio": true,
+                "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFAAAABQBAMAAAB8P++eAAAAMFBMVEW48NwPKjPC/OcAAACNvbGx9ei689/v/fl///+Swra6898cOUBSeHZ1oZmqqqqq/6p9sKN6AAAAEHRSTlP+//4A/xipDAL/T////wMDpHHzyQAAAlJJREFUeNrtl89rE0EUx787s0kajcIcBAm6hmUVQYtIDiKhGnsqSkvw4CmHIN4ELz148dizh+IfECR/wAY9Fq1iEUHwB61GkWTVll60WZvmIFl3PSTZbu1k54EeBH2n2eEz35l5782bWS0PYKkw4VYht6R2slwDoANghdmyMYKDZ5yp5RyAZ6FPX7q14Y4CA/dr8f05B1oepXtfmogz88JKDzybaIw/iOXQ7lrFho7z7xQc8KFlgWd98VAFBtZ6wA9tLrsqEO2pMX52/1Mlh2Dru/b5iK8GkTP4k4RLADfz7BVItg8lGphgl2ngUbZIAz38tz9iWtiwK/3GHj/lgL1w+p/Vjzd+AUU4lmccjK8Ov04PDgobduwoAKy2a+oQrER7TxRHgwpBOSgRlIO1OPcIIHPTBgBvUQAI5mwAwIIEHEsDAHynXgHaZr+/KQF5xgnbgUtZI4B0jgj2QARj3ZOIA/XodOtExR91IUR9XpGPIpJXUVf91mb+VjDqx36aLahB73ZMlHZEJrXtO05aYxXo3o2JTDRxsXeVoGgD6AohoqEP15IGWHKQ/88722O+tWIU39hEh/vXqZGRSMqrmURSXs0kkqEf79jwItddujBo7CopJuBHsp8NC0Dz3766rtKwY6xIPIQ8aJBAF8kc6fhX2Cna1B36I+7T8bcE8IDOMx3Cc4+VUsw/PKkWtF47DNaGct+sNQmGR2tKSWsmA4bezLIZz5kTazYYcH96LpY0p1YKgJYHmD9bNpxR6zMuPhv8VCBYunbl4MtRb9atXvkxgJ+MsaCwSmPC9wAAAABJRU5ErkJggg==",
+                "title": "Fake Company, Ltd FC logo"
+            },
+            "type": "splunk.image"
+        },
+        "viz_4_metric0": {
+            "dataSources": {
+                "primary": "ds_summary_4"
+            },
+            "options": {
+                "backgroundColor": "#DDF5EC",
+                "majorColor": "#102B34",
+                "majorFontSize": 36,
+                "majorValue": "> primary | seriesByName(\"changes\") | lastPoint()",
+                "majorValueField": "changes",
+                "showSparkline": false,
+                "showTrendIndicator": false
+            },
+            "title": "Logged changes",
+            "type": "splunk.singlevalue"
+        },
+        "viz_4_metric1": {
+            "dataSources": {
+                "primary": "ds_summary_4"
+            },
+            "options": {
+                "backgroundColor": "#FFFFFF",
+                "majorColor": "#102B34",
+                "majorFontSize": 36,
+                "majorValue": "> primary | seriesByName(\"operators\") | lastPoint()",
+                "majorValueField": "operators",
+                "showSparkline": false,
+                "showTrendIndicator": false
+            },
+            "title": "Operators",
+            "type": "splunk.singlevalue"
+        },
+        "viz_4_metric2": {
+            "dataSources": {
+                "primary": "ds_summary_4"
+            },
+            "options": {
+                "backgroundColor": "#FFFFFF",
+                "majorColor": "#102B34",
+                "majorFontSize": 36,
+                "majorValue": "> primary | seriesByName(\"actions\") | lastPoint()",
+                "majorValueField": "actions",
+                "showSparkline": false,
+                "showTrendIndicator": false
+            },
+            "title": "Action types",
+            "type": "splunk.singlevalue"
+        },
+        "viz_4_report": {
+            "options": {
+                "backgroundColor": "#B9F1DD",
+                "fontColor": "#102B34",
+                "fontSize": "default",
+                "markdown": "[**Open saved report ↗**](/splunk-ui/en-US/app/nexusdashboard/report?s=%2FservicesNS%2Fjportuga%2Fnexusdashboard%2Fsaved%2Fsearches%2FFake%2520Company%252C%2520Ltd%2520-%2520After-Hours%2520Administrative%2520Changes)"
+            },
+            "type": "splunk.markdown"
+        },
+        "viz_4_table": {
+            "dataSources": {
+                "primary": "ds_table_4"
+            },
+            "description": "Fabric comes from the audit record when available. Matched means the switch or anomaly ID appears on one fabric in the last 30 days of anomaly data. Not recorded includes cluster actions and records without a unique match.",
+            "options": {
+                "backgroundColor": "#FFFFFF",
+                "columnFormat": {
+                    "Action": {
+                        "width": 100
+                    },
+                    "Client IP": {
+                        "width": 115
+                    },
+                    "Details": {
+                        "width": 220
+                    },
+                    "Fabric": {
+                        "width": 118
+                    },
+                    "Operator": {
+                        "width": 105
+                    },
+                    "Resource": {
+                        "width": 170
+                    },
+                    "Time": {
+                        "width": 176
+                    }
+                },
+                "count": 12,
+                "fontSize": "small",
+                "headerVisibility": "fixed",
+                "tableFormat": {
+                    "headerBackgroundColor": "#DDF5EC",
+                    "headerColor": "#102B34"
+                }
+            },
+            "title": "Working-hours audit log",
+            "type": "splunk.table"
+        },
+        "viz_4_title": {
+            "options": {
+                "backgroundColor": "transparent",
+                "fontColor": "#FFFFFF",
+                "fontSize": "large",
+                "markdown": "# Changes during Production schedule"
+            },
+            "type": "splunk.markdown"
+        },
+        "viz_5_chart": {
+            "dataSources": {
+                "primary": "ds_chart_5"
+            },
+            "options": {
+                "backgroundColor": "#FFFFFF",
+                "legendDisplay": "off",
+                "seriesColors": [
+                    "#087E74",
+                    "#516D90"
+                ],
+                "xField": "Anomaly type"
+            },
+            "title": "Anomaly types with the most recurring groups",
+            "type": "splunk.bar"
+        },
+        "viz_5_company": {
+            "options": {
+                "backgroundColor": "transparent",
+                "fontColor": "#B9F1DD",
+                "fontSize": "default",
+                "markdown": "**Fake Company, Ltd**"
+            },
+            "type": "splunk.markdown"
+        },
+        "viz_5_head": {
+            "options": {
+                "fillColor": "#102B34",
+                "rx": 14,
+                "strokeOpacity": 0
+            },
+            "type": "splunk.rectangle"
+        },
+        "viz_5_intro": {
+            "options": {
+                "backgroundColor": "transparent",
+                "fontColor": "#DAEBE9",
+                "fontSize": "default",
+                "markdown": "Repeated anomaly starts grouped by fabric and affected object."
+            },
+            "type": "splunk.markdown"
+        },
+        "viz_5_logo": {
+            "options": {
+                "preserveAspectRatio": true,
+                "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFAAAABQBAMAAAB8P++eAAAAMFBMVEW48NwPKjPC/OcAAACNvbGx9ei689/v/fl///+Swra6898cOUBSeHZ1oZmqqqqq/6p9sKN6AAAAEHRSTlP+//4A/xipDAL/T////wMDpHHzyQAAAlJJREFUeNrtl89rE0EUx787s0kajcIcBAm6hmUVQYtIDiKhGnsqSkvw4CmHIN4ELz148dizh+IfECR/wAY9Fq1iEUHwB61GkWTVll60WZvmIFl3PSTZbu1k54EeBH2n2eEz35l5782bWS0PYKkw4VYht6R2slwDoANghdmyMYKDZ5yp5RyAZ6FPX7q14Y4CA/dr8f05B1oepXtfmogz88JKDzybaIw/iOXQ7lrFho7z7xQc8KFlgWd98VAFBtZ6wA9tLrsqEO2pMX52/1Mlh2Dru/b5iK8GkTP4k4RLADfz7BVItg8lGphgl2ngUbZIAz38tz9iWtiwK/3GHj/lgL1w+p/Vjzd+AUU4lmccjK8Ov04PDgobduwoAKy2a+oQrER7TxRHgwpBOSgRlIO1OPcIIHPTBgBvUQAI5mwAwIIEHEsDAHynXgHaZr+/KQF5xgnbgUtZI4B0jgj2QARj3ZOIA/XodOtExR91IUR9XpGPIpJXUVf91mb+VjDqx36aLahB73ZMlHZEJrXtO05aYxXo3o2JTDRxsXeVoGgD6AohoqEP15IGWHKQ/88722O+tWIU39hEh/vXqZGRSMqrmURSXs0kkqEf79jwItddujBo7CopJuBHsp8NC0Dz3766rtKwY6xIPIQ8aJBAF8kc6fhX2Cna1B36I+7T8bcE8IDOMx3Cc4+VUsw/PKkWtF47DNaGct+sNQmGR2tKSWsmA4bezLIZz5kTazYYcH96LpY0p1YKgJYHmD9bNpxR6zMuPhv8VCBYunbl4MtRb9atXvkxgJ+MsaCwSmPC9wAAAABJRU5ErkJggg==",
+                "title": "Fake Company, Ltd FC logo"
+            },
+            "type": "splunk.image"
+        },
+        "viz_5_metric0": {
+            "dataSources": {
+                "primary": "ds_summary_5"
+            },
+            "options": {
+                "backgroundColor": "#DDF5EC",
+                "majorColor": "#102B34",
+                "majorFontSize": 36,
+                "majorValue": "> primary | seriesByName(\"groups\") | lastPoint()",
+                "majorValueField": "groups",
+                "showSparkline": false,
+                "showTrendIndicator": false
+            },
+            "title": "Recurring groups",
+            "type": "splunk.singlevalue"
+        },
+        "viz_5_metric1": {
+            "dataSources": {
+                "primary": "ds_summary_5"
+            },
+            "options": {
+                "backgroundColor": "#FFFFFF",
+                "majorColor": "#102B34",
+                "majorFontSize": 36,
+                "majorValue": "> primary | seriesByName(\"fabrics\") | lastPoint()",
+                "majorValueField": "fabrics",
+                "showSparkline": false,
+                "showTrendIndicator": false
+            },
+            "title": "Affected fabrics",
+            "type": "splunk.singlevalue"
+        },
+        "viz_5_metric2": {
+            "dataSources": {
+                "primary": "ds_summary_5"
+            },
+            "options": {
+                "backgroundColor": "#FFFFFF",
+                "majorColor": "#102B34",
+                "majorFontSize": 36,
+                "majorValue": "> primary | seriesByName(\"peak\") | lastPoint()",
+                "majorValueField": "peak",
+                "showSparkline": false,
+                "showTrendIndicator": false
+            },
+            "title": "Most starts in one group",
+            "type": "splunk.singlevalue"
+        },
+        "viz_5_report": {
+            "options": {
+                "backgroundColor": "#B9F1DD",
+                "fontColor": "#102B34",
+                "fontSize": "default",
+                "markdown": "[**Open saved report ↗**](/splunk-ui/en-US/app/nexusdashboard/report?s=%2FservicesNS%2Fjportuga%2Fnexusdashboard%2Fsaved%2Fsearches%2FFake%2520Company%252C%2520Ltd%2520-%2520Recurring%2520and%2520Flapping%2520Anomalies)"
+            },
+            "type": "splunk.markdown"
+        },
+        "viz_5_table": {
+            "dataSources": {
+                "primary": "ds_table_5"
+            },
+            "options": {
+                "backgroundColor": "#FFFFFF",
+                "columnFormat": {
+                    "Anomaly": {
+                        "width": 185
+                    },
+                    "Distinct IDs": {
+                        "width": 100
+                    },
+                    "Distinct starts": {
+                        "width": 102
+                    },
+                    "Example detail": {
+                        "width": 270
+                    },
+                    "Fabric": {
+                        "width": 118
+                    },
+                    "Object": {
+                        "width": 170
+                    }
+                },
+                "count": 12,
+                "fontSize": "small",
+                "headerVisibility": "fixed",
+                "tableFormat": {
+                    "headerBackgroundColor": "#DDF5EC",
+                    "headerColor": "#102B34"
+                }
+            },
+            "title": "Recurring anomaly groups",
+            "type": "splunk.table"
+        },
+        "viz_5_title": {
+            "options": {
+                "backgroundColor": "transparent",
+                "fontColor": "#FFFFFF",
+                "fontSize": "large",
+                "markdown": "# Recurring and Flapping Anomalies"
+            },
+            "type": "splunk.markdown"
+        },
+        "viz_7_chart": {
+            "dataSources": {
+                "primary": "ds_chart_7"
+            },
+            "options": {
+                "backgroundColor": "#FFFFFF",
+                "legendDisplay": "top",
+                "seriesColors": [
+                    "#087E74",
+                    "#516D90"
+                ],
+                "xField": "Category"
+            },
+            "title": "Response rates by category (%)",
+            "type": "splunk.bar"
+        },
+        "viz_7_company": {
+            "options": {
+                "backgroundColor": "transparent",
+                "fontColor": "#B9F1DD",
+                "fontSize": "default",
+                "markdown": "**Fake Company, Ltd**"
+            },
+            "type": "splunk.markdown"
+        },
+        "viz_7_head": {
+            "options": {
+                "fillColor": "#102B34",
+                "rx": 14,
+                "strokeOpacity": 0
+            },
+            "type": "splunk.rectangle"
+        },
+        "viz_7_intro": {
+            "options": {
+                "backgroundColor": "transparent",
+                "fontColor": "#DAEBE9",
+                "fontSize": "default",
+                "markdown": "Acknowledgement, clearance, and response times by fabric and severity."
+            },
+            "type": "splunk.markdown"
+        },
+        "viz_7_logo": {
+            "options": {
+                "preserveAspectRatio": true,
+                "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFAAAABQBAMAAAB8P++eAAAAMFBMVEW48NwPKjPC/OcAAACNvbGx9ei689/v/fl///+Swra6898cOUBSeHZ1oZmqqqqq/6p9sKN6AAAAEHRSTlP+//4A/xipDAL/T////wMDpHHzyQAAAlJJREFUeNrtl89rE0EUx787s0kajcIcBAm6hmUVQYtIDiKhGnsqSkvw4CmHIN4ELz148dizh+IfECR/wAY9Fq1iEUHwB61GkWTVll60WZvmIFl3PSTZbu1k54EeBH2n2eEz35l5782bWS0PYKkw4VYht6R2slwDoANghdmyMYKDZ5yp5RyAZ6FPX7q14Y4CA/dr8f05B1oepXtfmogz88JKDzybaIw/iOXQ7lrFho7z7xQc8KFlgWd98VAFBtZ6wA9tLrsqEO2pMX52/1Mlh2Dru/b5iK8GkTP4k4RLADfz7BVItg8lGphgl2ngUbZIAz38tz9iWtiwK/3GHj/lgL1w+p/Vjzd+AUU4lmccjK8Ov04PDgobduwoAKy2a+oQrER7TxRHgwpBOSgRlIO1OPcIIHPTBgBvUQAI5mwAwIIEHEsDAHynXgHaZr+/KQF5xgnbgUtZI4B0jgj2QARj3ZOIA/XodOtExR91IUR9XpGPIpJXUVf91mb+VjDqx36aLahB73ZMlHZEJrXtO05aYxXo3o2JTDRxsXeVoGgD6AohoqEP15IGWHKQ/88722O+tWIU39hEh/vXqZGRSMqrmURSXs0kkqEf79jwItddujBo7CopJuBHsp8NC0Dz3766rtKwY6xIPIQ8aJBAF8kc6fhX2Cna1B36I+7T8bcE8IDOMx3Cc4+VUsw/PKkWtF47DNaGct+sNQmGR2tKSWsmA4bezLIZz5kTazYYcH96LpY0p1YKgJYHmD9bNpxR6zMuPhv8VCBYunbl4MtRb9atXvkxgJ+MsaCwSmPC9wAAAABJRU5ErkJggg==",
+                "title": "Fake Company, Ltd FC logo"
+            },
+            "type": "splunk.image"
+        },
+        "viz_7_metric0": {
+            "dataSources": {
+                "primary": "ds_summary_7"
+            },
+            "options": {
+                "backgroundColor": "#DDF5EC",
+                "majorColor": "#102B34",
+                "majorFontSize": 36,
+                "majorValue": "> primary | seriesByName(\"total\") | lastPoint()",
+                "majorValueField": "total",
+                "showSparkline": false,
+                "showTrendIndicator": false
+            },
+            "title": "Occurrences",
+            "type": "splunk.singlevalue"
+        },
+        "viz_7_metric1": {
+            "dataSources": {
+                "primary": "ds_summary_7"
+            },
+            "options": {
+                "backgroundColor": "#FFFFFF",
+                "majorColor": "#102B34",
+                "majorFontSize": 36,
+                "majorValue": "> primary | seriesByName(\"ack\") | lastPoint()",
+                "majorValueField": "ack",
+                "showSparkline": false,
+                "showTrendIndicator": false
+            },
+            "title": "Acknowledged",
+            "type": "splunk.singlevalue"
+        },
+        "viz_7_metric2": {
+            "dataSources": {
+                "primary": "ds_summary_7"
+            },
+            "options": {
+                "backgroundColor": "#FFFFFF",
+                "majorColor": "#102B34",
+                "majorFontSize": 36,
+                "majorValue": "> primary | seriesByName(\"cleared\") | lastPoint()",
+                "majorValueField": "cleared",
+                "showSparkline": false,
+                "showTrendIndicator": false
+            },
+            "title": "Cleared",
+            "type": "splunk.singlevalue"
+        },
+        "viz_7_report": {
+            "options": {
+                "backgroundColor": "#B9F1DD",
+                "fontColor": "#102B34",
+                "fontSize": "default",
+                "markdown": "[**Open saved report ↗**](/splunk-ui/en-US/app/nexusdashboard/report?s=%2FservicesNS%2Fjportuga%2Fnexusdashboard%2Fsaved%2Fsearches%2FFake%2520Company%252C%2520Ltd%2520-%2520Response%2520and%2520Resolution%2520Performance)"
+            },
+            "type": "splunk.markdown"
+        },
+        "viz_7_table": {
+            "context": {
+                "responseMinutesFormat": {
+                    "number": {
+                        "precision": 2,
+                        "thousandSeparated": false
+                    }
+                }
+            },
+            "dataSources": {
+                "primary": "ds_table_7"
+            },
+            "options": {
+                "backgroundColor": "#FFFFFF",
+                "columnFormat": {
+                    "Acknowledged (%)": {
+                        "width": 129
+                    },
+                    "Avg ack (min)": {
+                        "data": "> table | seriesByName(\"Avg ack (min)\") | formatByType(responseMinutesFormat)"
+                    },
+                    "Avg resolve (min)": {
+                        "data": "> table | seriesByName(\"Avg resolve (min)\") | formatByType(responseMinutesFormat)",
+                        "width": 124
+                    },
+                    "Category": {
+                        "width": 125
+                    },
+                    "Fabric": {
+                        "width": 118
+                    },
+                    "P95 ack (min)": {
+                        "data": "> table | seriesByName(\"P95 ack (min)\") | formatByType(responseMinutesFormat)"
+                    },
+                    "P95 resolve (min)": {
+                        "data": "> table | seriesByName(\"P95 resolve (min)\") | formatByType(responseMinutesFormat)",
+                        "width": 123
+                    },
+                    "Severity": {
+                        "width": 84
+                    }
+                },
+                "count": 12,
+                "fontSize": "small",
+                "headerVisibility": "fixed",
+                "tableFormat": {
+                    "headerBackgroundColor": "#DDF5EC",
+                    "headerColor": "#102B34"
+                }
+            },
+            "title": "Response metrics by fabric, severity, and category",
+            "type": "splunk.table"
+        },
+        "viz_7_title": {
+            "options": {
+                "backgroundColor": "transparent",
+                "fontColor": "#FFFFFF",
+                "fontSize": "large",
+                "markdown": "# Response and Resolution Performance"
+            },
+            "type": "splunk.markdown"
+        },
+        "viz_8_company": {
+            "options": {
+                "backgroundColor": "transparent",
+                "fontColor": "#B9F1DD",
+                "fontSize": "default",
+                "markdown": "**Fake Company, Ltd**"
+            },
+            "type": "splunk.markdown"
+        },
+        "viz_8_head": {
+            "options": {
+                "fillColor": "#102B34",
+                "rx": 14,
+                "strokeOpacity": 0
+            },
+            "type": "splunk.rectangle"
+        },
+        "viz_8_intro": {
+            "options": {
+                "backgroundColor": "transparent",
+                "fontColor": "#DAEBE9",
+                "fontSize": "default",
+                "markdown": "Major and critical anomalies with a qualifying change in the previous 30 minutes."
+            },
+            "type": "splunk.markdown"
+        },
+        "viz_8_legend_anomaly": {
+            "options": {
+                "backgroundColor": "#E8F0FA",
+                "fontColor": "#244C75",
+                "fontSize": "default",
+                "markdown": "**Anomaly record** · Severity, anomaly, onset, detail, category and ID"
+            },
+            "type": "splunk.markdown"
+        },
+        "viz_8_legend_audit": {
+            "options": {
+                "backgroundColor": "#FAEEE4",
+                "fontColor": "#783B20",
+                "fontSize": "default",
+                "markdown": "**Audit record** · Change time, action, operator, change detail, resource, client IP, audit and trace IDs"
+            },
+            "type": "splunk.markdown"
+        },
+        "viz_8_legend_match": {
+            "options": {
+                "backgroundColor": "#EDF0F3",
+                "fontColor": "#465566",
+                "fontSize": "default",
+                "markdown": "**Match context** · Fabric, gap and occurrence key"
+            },
+            "type": "splunk.markdown"
+        },
+        "viz_8_logo": {
+            "options": {
+                "preserveAspectRatio": true,
+                "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFAAAABQBAMAAAB8P++eAAAAMFBMVEW48NwPKjPC/OcAAACNvbGx9ei689/v/fl///+Swra6898cOUBSeHZ1oZmqqqqq/6p9sKN6AAAAEHRSTlP+//4A/xipDAL/T////wMDpHHzyQAAAlJJREFUeNrtl89rE0EUx787s0kajcIcBAm6hmUVQYtIDiKhGnsqSkvw4CmHIN4ELz148dizh+IfECR/wAY9Fq1iEUHwB61GkWTVll60WZvmIFl3PSTZbu1k54EeBH2n2eEz35l5782bWS0PYKkw4VYht6R2slwDoANghdmyMYKDZ5yp5RyAZ6FPX7q14Y4CA/dr8f05B1oepXtfmogz88JKDzybaIw/iOXQ7lrFho7z7xQc8KFlgWd98VAFBtZ6wA9tLrsqEO2pMX52/1Mlh2Dru/b5iK8GkTP4k4RLADfz7BVItg8lGphgl2ngUbZIAz38tz9iWtiwK/3GHj/lgL1w+p/Vjzd+AUU4lmccjK8Ov04PDgobduwoAKy2a+oQrER7TxRHgwpBOSgRlIO1OPcIIHPTBgBvUQAI5mwAwIIEHEsDAHynXgHaZr+/KQF5xgnbgUtZI4B0jgj2QARj3ZOIA/XodOtExR91IUR9XpGPIpJXUVf91mb+VjDqx36aLahB73ZMlHZEJrXtO05aYxXo3o2JTDRxsXeVoGgD6AohoqEP15IGWHKQ/88722O+tWIU39hEh/vXqZGRSMqrmURSXs0kkqEf79jwItddujBo7CopJuBHsp8NC0Dz3766rtKwY6xIPIQ8aJBAF8kc6fhX2Cna1B36I+7T8bcE8IDOMx3Cc4+VUsw/PKkWtF47DNaGct+sNQmGR2tKSWsmA4bezLIZz5kTazYYcH96LpY0p1YKgJYHmD9bNpxR6zMuPhv8VCBYunbl4MtRb9atXvkxgJ+MsaCwSmPC9wAAAABJRU5ErkJggg==",
+                "title": "Fake Company, Ltd FC logo"
+            },
+            "type": "splunk.image"
+        },
+        "viz_8_metric0": {
+            "dataSources": {
+                "primary": "ds_summary_8"
+            },
+            "options": {
+                "backgroundColor": "#DDF5EC",
+                "majorColor": "#102B34",
+                "majorFontSize": 36,
+                "majorValue": "> primary | seriesByName(\"pairs\") | lastPoint()",
+                "majorValueField": "pairs",
+                "showSparkline": false,
+                "showTrendIndicator": false
+            },
+            "title": "Matched anomalies",
+            "type": "splunk.singlevalue"
+        },
+        "viz_8_metric1": {
+            "dataSources": {
+                "primary": "ds_summary_8"
+            },
+            "options": {
+                "backgroundColor": "#FFFFFF",
+                "majorColor": "#102B34",
+                "majorFontSize": 36,
+                "majorValue": "> primary | seriesByName(\"fabrics\") | lastPoint()",
+                "majorValueField": "fabrics",
+                "showSparkline": false,
+                "showTrendIndicator": false
+            },
+            "title": "Affected fabrics",
+            "type": "splunk.singlevalue"
+        },
+        "viz_8_metric2": {
+            "dataSources": {
+                "primary": "ds_summary_8"
+            },
+            "options": {
+                "backgroundColor": "#FFFFFF",
+                "majorColor": "#102B34",
+                "majorFontSize": 36,
+                "majorValue": "> primary | seriesByName(\"gap\") | lastPoint()",
+                "majorValueField": "gap",
+                "showSparkline": false,
+                "showTrendIndicator": false
+            },
+            "title": "Median gap (min)",
+            "type": "splunk.singlevalue"
+        },
+        "viz_8_report": {
+            "options": {
+                "backgroundColor": "#B9F1DD",
+                "fontColor": "#102B34",
+                "fontSize": "default",
+                "markdown": "[**Open saved report ↗**](/splunk-ui/en-US/app/nexusdashboard/report?s=%2FservicesNS%2Fjportuga%2Fnexusdashboard%2Fsaved%2Fsearches%2FFake%2520Company%252C%2520Ltd%2520-%2520Severe%2520Anomalies%2520After%2520Fabric%2520Changes)"
+            },
+            "type": "splunk.markdown"
+        },
+        "viz_8_table": {
+            "context": {
+                "anomalyColumnColors": [
+                    "#244C75"
+                ],
+                "auditColumnColors": [
+                    "#783B20"
+                ],
+                "matchColumnColors": [
+                    "#465566"
+                ]
+            },
+            "dataSources": {
+                "primary": "ds_table_8"
+            },
+            "options": {
+                "backgroundColor": "#FFFFFF",
+                "columnFormat": {
+                    "Action": {
+                        "rowColors": "> table | seriesByName(\"Action\") | pick(auditColumnColors)",
+                        "width": 100
+                    },
+                    "Anomaly": {
+                        "rowColors": "> table | seriesByName(\"Anomaly\") | pick(anomalyColumnColors)",
+                        "width": 185
+                    },
+                    "Anomaly ID": {
+                        "rowColors": "> table | seriesByName(\"Anomaly ID\") | pick(anomalyColumnColors)",
+                        "width": 155
+                    },
+                    "Anomaly detail": {
+                        "rowColors": "> table | seriesByName(\"Anomaly detail\") | pick(anomalyColumnColors)",
+                        "width": 240
+                    },
+                    "Anomaly onset": {
+                        "rowColors": "> table | seriesByName(\"Anomaly onset\") | pick(anomalyColumnColors)",
+                        "width": 174
+                    },
+                    "Audit ID": {
+                        "rowColors": "> table | seriesByName(\"Audit ID\") | pick(auditColumnColors)"
+                    },
+                    "Category": {
+                        "rowColors": "> table | seriesByName(\"Category\") | pick(anomalyColumnColors)",
+                        "width": 125
+                    },
+                    "Change detail": {
+                        "rowColors": "> table | seriesByName(\"Change detail\") | pick(auditColumnColors)",
+                        "width": 240
+                    },
+                    "Change time": {
+                        "rowColors": "> table | seriesByName(\"Change time\") | pick(auditColumnColors)",
+                        "width": 174
+                    },
+                    "Changed resource": {
+                        "rowColors": "> table | seriesByName(\"Changed resource\") | pick(auditColumnColors)",
+                        "width": 150
+                    },
+                    "Client IP": {
+                        "rowColors": "> table | seriesByName(\"Client IP\") | pick(auditColumnColors)",
+                        "width": 115
+                    },
+                    "Fabric": {
+                        "rowColors": "> table | seriesByName(\"Fabric\") | pick(matchColumnColors)",
+                        "width": 118
+                    },
+                    "Gap (min)": {
+                        "rowColors": "> table | seriesByName(\"Gap (min)\") | pick(matchColumnColors)",
+                        "width": 86
+                    },
+                    "Occurrence key": {
+                        "rowColors": "> table | seriesByName(\"Occurrence key\") | pick(matchColumnColors)",
+                        "width": 240
+                    },
+                    "Operator": {
+                        "rowColors": "> table | seriesByName(\"Operator\") | pick(auditColumnColors)",
+                        "width": 105
+                    },
+                    "Severity": {
+                        "rowColors": "> table | seriesByName(\"Severity\") | pick(anomalyColumnColors)",
+                        "width": 84
+                    },
+                    "Trace ID": {
+                        "rowColors": "> table | seriesByName(\"Trace ID\") | pick(auditColumnColors)"
+                    }
+                },
+                "count": 12,
+                "fontSize": "small",
+                "headerVisibility": "fixed",
+                "tableFormat": {
+                    "headerBackgroundColor": "#DDF5EC",
+                    "headerColor": "#102B34"
+                }
+            },
+            "title": "Correlated anomalies and preceding changes",
+            "type": "splunk.table"
+        },
+        "viz_8_title": {
+            "options": {
+                "backgroundColor": "transparent",
+                "fontColor": "#FFFFFF",
+                "fontSize": "large",
+                "markdown": "# Severe Anomalies After Fabric Changes"
+            },
+            "type": "splunk.markdown"
+        },
+        "viz_9_company": {
+            "options": {
+                "backgroundColor": "transparent",
+                "fontColor": "#B9F1DD",
+                "fontSize": "default",
+                "markdown": "**Fake Company, Ltd**"
+            },
+            "type": "splunk.markdown"
+        },
+        "viz_9_head": {
+            "options": {
+                "fillColor": "#102B34",
+                "rx": 14,
+                "strokeOpacity": 0
+            },
+            "type": "splunk.rectangle"
+        },
+        "viz_9_intro": {
+            "options": {
+                "backgroundColor": "transparent",
+                "fontColor": "#DAEBE9",
+                "fontSize": "default",
+                "markdown": "Major and critical anomalies of the same type across multiple fabrics within a rolling 10-minute window."
+            },
+            "type": "splunk.markdown"
+        },
+        "viz_9_logo": {
+            "options": {
+                "preserveAspectRatio": true,
+                "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFAAAABQBAMAAAB8P++eAAAAMFBMVEW48NwPKjPC/OcAAACNvbGx9ei689/v/fl///+Swra6898cOUBSeHZ1oZmqqqqq/6p9sKN6AAAAEHRSTlP+//4A/xipDAL/T////wMDpHHzyQAAAlJJREFUeNrtl89rE0EUx787s0kajcIcBAm6hmUVQYtIDiKhGnsqSkvw4CmHIN4ELz148dizh+IfECR/wAY9Fq1iEUHwB61GkWTVll60WZvmIFl3PSTZbu1k54EeBH2n2eEz35l5782bWS0PYKkw4VYht6R2slwDoANghdmyMYKDZ5yp5RyAZ6FPX7q14Y4CA/dr8f05B1oepXtfmogz88JKDzybaIw/iOXQ7lrFho7z7xQc8KFlgWd98VAFBtZ6wA9tLrsqEO2pMX52/1Mlh2Dru/b5iK8GkTP4k4RLADfz7BVItg8lGphgl2ngUbZIAz38tz9iWtiwK/3GHj/lgL1w+p/Vjzd+AUU4lmccjK8Ov04PDgobduwoAKy2a+oQrER7TxRHgwpBOSgRlIO1OPcIIHPTBgBvUQAI5mwAwIIEHEsDAHynXgHaZr+/KQF5xgnbgUtZI4B0jgj2QARj3ZOIA/XodOtExR91IUR9XpGPIpJXUVf91mb+VjDqx36aLahB73ZMlHZEJrXtO05aYxXo3o2JTDRxsXeVoGgD6AohoqEP15IGWHKQ/88722O+tWIU39hEh/vXqZGRSMqrmURSXs0kkqEf79jwItddujBo7CopJuBHsp8NC0Dz3766rtKwY6xIPIQ8aJBAF8kc6fhX2Cna1B36I+7T8bcE8IDOMx3Cc4+VUsw/PKkWtF47DNaGct+sNQmGR2tKSWsmA4bezLIZz5kTazYYcH96LpY0p1YKgJYHmD9bNpxR6zMuPhv8VCBYunbl4MtRb9atXvkxgJ+MsaCwSmPC9wAAAABJRU5ErkJggg==",
+                "title": "Fake Company, Ltd FC logo"
+            },
+            "type": "splunk.image"
+        },
+        "viz_9_metric0": {
+            "dataSources": {
+                "primary": "ds_summary_9"
+            },
+            "options": {
+                "backgroundColor": "#DDF5EC",
+                "majorColor": "#102B34",
+                "majorFontSize": 36,
+                "majorValue": "> primary | seriesByName(\"bursts\") | lastPoint()",
+                "majorValueField": "bursts",
+                "showSparkline": false,
+                "showTrendIndicator": false
+            },
+            "title": "Cross-fabric bursts",
+            "type": "splunk.singlevalue"
+        },
+        "viz_9_metric1": {
+            "dataSources": {
+                "primary": "ds_summary_9"
+            },
+            "options": {
+                "backgroundColor": "#FFFFFF",
+                "majorColor": "#102B34",
+                "majorFontSize": 36,
+                "majorValue": "> primary | seriesByName(\"critical\") | lastPoint()",
+                "majorValueField": "critical",
+                "showSparkline": false,
+                "showTrendIndicator": false
+            },
+            "title": "Bursts with critical anomalies",
+            "type": "splunk.singlevalue"
+        },
+        "viz_9_metric2": {
+            "dataSources": {
+                "primary": "ds_summary_9"
+            },
+            "options": {
+                "backgroundColor": "#FFFFFF",
+                "majorColor": "#102B34",
+                "majorFontSize": 36,
+                "majorValue": "> primary | seriesByName(\"fabrics\") | lastPoint()",
+                "majorValueField": "fabrics",
+                "showSparkline": false,
+                "showTrendIndicator": false
+            },
+            "title": "Affected fabrics",
+            "type": "splunk.singlevalue"
+        },
+        "viz_9_report": {
+            "options": {
+                "backgroundColor": "#B9F1DD",
+                "fontColor": "#102B34",
+                "fontSize": "default",
+                "markdown": "**Cross-fabric triage**"
+            },
+            "type": "splunk.markdown"
+        },
+        "viz_9_table": {
+            "dataSources": {
+                "primary": "ds_table_9"
+            },
+            "eventHandlers": [
+                {
+                    "options": {
+                        "fields": [
+                            "Anomaly IDs"
+                        ],
+                        "newTab": true,
+                        "url": "/splunk-ui/en-US/app/nexusdashboard/search?q=search%20index%3Dcisco_nd%20alertType%3Danomaly%20anomalyId%3D%2A%20%7C%20eval%20selected_ids%3Dsplit%28%22$row.Anomaly IDs.value|u$%22%2C%20%22%2C%20%22%29%20%7C%20eval%20matched_ids%3Dmvmap%28selected_ids%2C%20if%28selected_ids%3DanomalyId%2C1%2C0%29%29%20%7C%20where%20mvfind%28matched_ids%2C%22%5E1%24%22%29%3E%3D0%20%7C%20table%20_time%20fabricName%20anomalyId%20severity%20mnemonicTitle%20description&earliest=$fc_time_9.earliest|u$&latest=$fc_time_9.latest|u$"
+                    },
+                    "type": "drilldown.customUrl"
+                }
+            ],
+            "options": {
+                "backgroundColor": "#FFFFFF",
+                "columnFormat": {
+                    "Affected nodes": {
+                        "width": 220
+                    },
+                    "Anomaly IDs": {
+                        "width": 260
+                    },
+                    "Anomaly type": {
+                        "width": 220
+                    },
+                    "Fabrics": {
+                        "width": 145
+                    },
+                    "First onset": {
+                        "width": 157
+                    },
+                    "Last onset": {
+                        "width": 157
+                    },
+                    "Occurrences": {
+                        "width": 90
+                    },
+                    "Peak severity": {
+                        "width": 95
+                    }
+                },
+                "count": 12,
+                "fontSize": "small",
+                "headerVisibility": "fixed",
+                "tableFormat": {
+                    "headerBackgroundColor": "#DDF5EC",
+                    "headerColor": "#102B34"
+                }
+            },
+            "title": "Cross-fabric bursts · select the anomaly IDs to open the underlying events",
+            "type": "splunk.table"
+        },
+        "viz_9_title": {
+            "options": {
+                "backgroundColor": "transparent",
+                "fontColor": "#FFFFFF",
+                "fontSize": "large",
+                "markdown": "# Incident Bursts & Blast Radius"
+            },
+            "type": "splunk.markdown"
+        }
+    },
+    "dataSources": {
+        "ds_chart_4": {
+            "name": "Chart: After-hours changes",
+            "options": {
+                "extend": "ds_report_4",
+                "query": "| stats count AS Changes BY action | sort 8 - Changes | rename action AS Action"
+            },
+            "type": "ds.chain"
+        },
+        "ds_chart_5": {
+            "name": "Chart: Recurring anomalies",
+            "options": {
+                "extend": "ds_report_5",
+                "query": "| stats count AS Groups BY mnemonicTitle | sort 8 - Groups | rename mnemonicTitle AS \"Anomaly type\""
+            },
+            "type": "ds.chain"
+        },
+        "ds_chart_7": {
+            "name": "Chart: Response performance",
+            "options": {
+                "extend": "ds_report_7",
+                "query": "| stats sum(occurrences) AS Total sum(acknowledged_count) AS ack sum(cleared_count) AS cleared BY category | where Total>0 | sort 8 - Total | eval Acknowledged=round(100*ack/Total,1), Cleared=round(100*cleared/Total,1) | table category Acknowledged Cleared | rename category AS Category"
+            },
+            "type": "ds.chain"
+        },
+        "ds_collection_issues_summary": {
+            "name": "Summary: open collection issues",
+            "options": {
+                "extend": "ds_coverage_issues",
+                "query": "| stats\n    count AS open_issues\n    dc(eval(if(isnotnull(fabric),fabric_key,null()))) AS affected_fabrics\n    count(eval(needs_recheck=1)) AS needs_recheck"
+            },
+            "type": "ds.chain"
+        },
+        "ds_collection_issues_table": {
+            "name": "Details: open collection issues",
+            "options": {
+                "extend": "ds_coverage_issues",
+                "query": "| sort 0 +needs_recheck -last_report_epoch\n| eval review=if(needs_recheck=1,\"Recheck in ND\",\"Review\"),\n    fabric=coalesce(fabric,\"—\"), nodes=coalesce(nodes,\"—\"),\n    last_report=strftime(last_report_epoch,\"%Y-%m-%d %H:%M:%S %Z\"),\n    report_age=case(age_seconds>=86400,printf(\"%.1f d\",age_seconds/86400),\n        age_seconds>=3600,printf(\"%.1f h\",age_seconds/3600),\n        age_seconds>=0,printf(\"%.0f min\",age_seconds/60),true(),\"—\")\n| rename review AS \"Review\", fabric AS \"Fabric\", nodes AS \"Affected nodes\", readable_issue AS \"Collection issue\",\n    last_report AS \"Last reported\", report_age AS \"Report age\", anomalyId AS \"Anomaly ID\", description AS \"Detail\"\n| table \"Review\" \"Fabric\" \"Affected nodes\" \"Collection issue\" \"Last reported\" \"Report age\" \"Anomaly ID\" \"Detail\""
+            },
+            "type": "ds.chain"
+        },
+        "ds_coverage_issues": {
+            "name": "Current collection issues reported by Nexus Dashboard",
+            "options": {
+                "query": "index=cisco_nd alertType=anomaly anomalyId=*\n| eval fabric_key=coalesce(lower(trim(fabricName)),\"(no fabric)\"),\n    issue_title=coalesce(mnemonicTitle,title), clear_state=lower(trim(tostring(cleared)))\n| eval onset_text=coalesce(startTs,startTimestamp,startDate), onset_epoch=tonumber(coalesce(epochStartTs,epochStartTimestamp))\n| eval onset_text=replace(replace(onset_text,\"Z$\",\"+0000\"),\"(?<=[+-][0-9]{2}):(?=[0-9]{2}$)\",\"\")\n| eval onset_epoch=if(onset_epoch>=100000000000,onset_epoch/1000,onset_epoch)\n| eval onset=coalesce(if(onset_epoch>0,onset_epoch,null()),strptime(onset_text,\"%Y-%m-%dT%H:%M:%S.%N%z\"),strptime(onset_text,\"%Y-%m-%dT%H:%M:%S%z\"))\n| eval occurrence_onset=coalesce(tostring(onset),onset_text,\"(unknown)\"),\n    cleared_priority=if(in(clear_state,\"true\",\"1\"),1,0)\n| dedup fabric_key anomalyId occurrence_onset sortby -_time -_indextime -cleared_priority\n| where in(clear_state,\"false\",\"0\") AND match(lower(coalesce(issue_title,\"\").\" \".coalesce(description,\"\")),\"telemetry|collec[t]ion\")\n    AND (lower(category)=\"system\" OR match(lower(coalesce(issue_title,\"\")),\"telemetry|collec[t]ion fail\"))\n| eval fabric=if(len(trim(fabricName))>0,trim(fabricName),null()),\n    nodes=mvjoin('nodeNames{}',\", \"),\n    last_report_epoch=_time,\n    age_seconds=now()-_time\n| eval needs_recheck=if(age_seconds>=86400,1,0),\n    readable_issue=case(\n        upper(issue_title)=\"STREAMING_TELEMETRY_NOT_RECEIVED_FROM_DEVICE\",\"Streaming telemetry not received\",\n        isnotnull(issue_title),replace(issue_title,\"_\",\" \"),\n        true(),\"Telemetry issue\")\n| table fabric fabric_key nodes readable_issue last_report_epoch age_seconds needs_recheck anomalyId description",
+                "queryParameters": {
+                    "earliest": "0",
+                    "latest": "now"
+                }
+            },
+            "type": "ds.search"
+        },
+        "ds_operator_action_details": {
+            "name": "Selected operator audit details",
+            "options": {
+                "extend": "ds_operator_audit",
+                "query": "| eval selected_operator=$fc_operator_actor|s$, selected_activity=$fc_operator_step|s$\n| where (selected_operator=\"*\" OR operator=selected_operator)\n    AND (NOT in(selected_activity,\"Acknowledged\",\"Moved to In Progress\",\"Closed\") OR activity=selected_activity)\n| sort 0 -_time\n| eval action_time=strftime(_time,\"%Y-%m-%d %H:%M:%S %Z\"),\n    displayed_cases=if(mvcount(case_refs)>0,mvjoin(case_refs,\", \"),coalesce(audit_resource,\"—\")),\n    identified_count=coalesce(mvcount(case_refs),0)\n| rename action_time AS \"Time\", operator AS \"Operator\", activity AS \"Action\", fabric_display AS \"Fabric\",\n    displayed_cases AS \"Case references\", identified_count AS \"Identified cases\", description AS \"Audit detail\"\n| table \"Time\" \"Operator\" \"Action\" \"Fabric\" \"Case references\" \"Identified cases\" \"Audit detail\""
+            },
+            "type": "ds.chain"
+        },
+        "ds_operator_actions_chart": {
+            "name": "Distinct cases handled by operator and action",
+            "options": {
+                "extend": "ds_operator_audit",
+                "query": "| where mvcount(case_refs)>0\n| mvexpand case_refs\n| eval case_key=case_scope.\"|\".case_refs\n| stats dc(eval(if(activity=\"Acknowledged\",case_key,null()))) AS acknowledged\n    dc(eval(if(activity=\"Moved to In Progress\",case_key,null()))) AS in_progress\n    dc(eval(if(activity=\"Closed\",case_key,null()))) AS closed\n    BY operator\n| eval actions=acknowledged+in_progress+closed\n| sort 0 -actions +str(operator)\n| rename operator AS \"Operator\", acknowledged AS \"Acknowledged\", in_progress AS \"Moved to In Progress\", closed AS \"Closed\"\n| table \"Operator\" \"Acknowledged\" \"Moved to In Progress\" \"Closed\""
+            },
+            "type": "ds.chain"
+        },
+        "ds_operator_audit": {
+            "name": "Anomaly workflow audit events",
+            "options": {
+                "query": "index=cisco_nd username=* action=* description=*\n| eval operator=trim(username), audit_text=lower(trim(description)),\n    resource_kind=lower(coalesce(resourceType,\"\")),\n    audit_resource=trim(affectedResource),\n    fabric=if(len(trim(fabricName))>0,trim(fabricName),null())\n| where len(operator)>0 AND match(audit_text,\"^(?:(?:anomal(?:y|ies)|advisor(?:y|ies))[[:space:]]+)?(?:acknowledged|cleared|verification status updated)(?:$|[[:space:]:.])\")\n| rex field=audit_text \"^(?:(?:anomal(?:y|ies)|advisor(?:y|ies))[[:space:]]+)?verification status updated:[[:space:][:punct:]]*(?<new_verification>in[ _-]+progress|closed)(?:$|[^[:alnum:]_])\"\n| eval activity=case(match(audit_text,\"^anomal(?:y|ies)[[:space:]]+acknowledged(?:$|[[:space:]:.])\"),\"Acknowledged\",\n    new_verification=\"closed\",\"Closed\",\n    match(new_verification,\"^in[ _-]+progress$\"),\"Moved to In Progress\"),\n    is_anomaly_audit=if(match(resource_kind,\"anomal(?:y|ies)\") OR match(audit_text,\"^anomal(?:y|ies)[[:space:]]\"),1,0),\n    is_advisory_audit=if(match(resource_kind,\"advisor(?:y|ies)\") OR match(audit_text,\"^advisor(?:y|ies)[[:space:]]\"),1,0)\n| rex field=audit_resource \"^\\[(?<audit_ref_list>[^\\]]*)\\]$\"\n| eval ref_parts=if(isnotnull(audit_ref_list),split(audit_ref_list,\",\"),audit_resource),\n    ref_parts=mvmap(ref_parts,trim(trim(ref_parts),\"\\\"'\"))\n| eval case_refs=mvdedup(mvfilter(match(ref_parts,\"^[A-Za-z0-9][A-Za-z0-9_.:-]*$\") AND match(ref_parts,\"[0-9]\"))),\n    case_scope=lower(coalesce(clusterName,clusterId,\"(local)\").\"|\".coalesce(fabric,\"(no fabric)\"))\n| eval single_reference=if(mvcount(case_refs)=1,case_scope.\"|\".mvindex(case_refs,0),null())\n| eventstats max(is_anomaly_audit) AS seen_on_anomaly max(is_advisory_audit) AS seen_on_advisory BY single_reference\n| where isnotnull(activity) AND is_advisory_audit=0\n    AND (is_anomaly_audit=1 OR (seen_on_anomaly=1 AND coalesce(seen_on_advisory,0)=0))\n| spath path=fabricName output=payload_fabric\n| eval extracted_fabric=trim(fabricName), payload_fabric=trim(payload_fabric)\n| eval fabric=coalesce(\n        if(len(extracted_fabric)>0 AND NOT in(lower(extracted_fabric),\"null\",\"none\",\"-\",\"—\"),extracted_fabric,null()),\n        if(len(payload_fabric)>0 AND NOT in(lower(payload_fabric),\"null\",\"none\",\"-\",\"—\"),payload_fabric,null()))\n| eval fabric_lookup_id=if(isnull(fabric) AND mvcount(case_refs)=1,mvindex(case_refs,0),null())\n| append [\n    search index=cisco_nd alertType=anomaly anomalyId=* fabricName=* earliest=0 latest=now\n    | eval fabric_lookup_id=trim(anomalyId), observed_fabric=trim(fabricName)\n    | where len(fabric_lookup_id)>0 AND len(observed_fabric)>0\n        AND NOT in(lower(observed_fabric),\"null\",\"none\",\"-\",\"—\")\n    | stats values(observed_fabric) AS observed_fabrics BY fabric_lookup_id\n]\n| eventstats values(observed_fabrics) AS matching_fabrics BY fabric_lookup_id\n| where isnotnull(operator)\n| eval matched_fabric=if(mvcount(matching_fabrics)=1,mvindex(matching_fabrics,0).\" (matched)\",null())\n| eval fabric_display=coalesce(fabric,matched_fabric,\"Not available\")\n| table _time operator activity fabric_display case_refs case_scope audit_resource description",
+                "queryParameters": {
+                    "earliest": "$fc_operator_time.earliest$",
+                    "latest": "$fc_operator_time.latest$"
+                }
+            },
+            "type": "ds.search"
+        },
+        "ds_operator_current_owners": {
+            "name": "Current open anomaly ownership",
+            "options": {
+                "query": "index=cisco_nd alertType=anomaly anomalyId=*\n| eval fabric_key=coalesce(lower(trim(fabricName)),\"(no fabric)\")\n| eval onset_text=coalesce(startTs,startTimestamp,startDate), onset_epoch=tonumber(coalesce(epochStartTs,epochStartTimestamp))\n| eval onset_text=replace(replace(onset_text,\"Z$\",\"+0000\"),\"(?<=[+-][0-9]{2}):(?=[0-9]{2}$)\",\"\")\n| eval onset_epoch=if(onset_epoch>=100000000000,onset_epoch/1000,onset_epoch)\n| eval onset=coalesce(if(onset_epoch>0,onset_epoch,null()),strptime(onset_text,\"%Y-%m-%dT%H:%M:%S.%N%z\"),strptime(onset_text,\"%Y-%m-%dT%H:%M:%S%z\"))\n| eval occurrence_onset=coalesce(tostring(onset),onset_text,\"(unknown)\"),\n    clear_value=lower(trim(tostring(cleared))),\n    verification=upper(trim(coalesce(verificationStatus,verification_status))),\n    owner=trim(assignee)\n| eval closed_priority=if(in(clear_value,\"true\",\"1\"),2,if(verification=\"CLOSED\",1,0))\n| dedup fabric_key anomalyId occurrence_onset sortby -_time -_indextime -closed_priority\n| where in(clear_value,\"false\",\"0\") AND NOT match(coalesce(verification,\"\"),\"^CLOSED$\")\n    AND len(owner)>0 AND NOT in(lower(owner),\"none\",\"null\",\"unassigned\",\"(unassigned)\")\n| stats count AS open_cases BY owner\n| sort 0 -open_cases +str(owner)\n| rename owner AS \"Current owner\", open_cases AS \"Open cases\"\n| table \"Current owner\" \"Open cases\"",
+                "queryParameters": {
+                    "earliest": "0",
+                    "latest": "now"
+                }
+            },
+            "type": "ds.search"
+        },
+        "ds_report_1": {
+            "name": "Current acknowledgement queue by onset",
+            "options": {
+                "query": "index=cisco_nd alertType=anomaly anomalyId=*\n| eval fabric_key=coalesce(lower(trim(fabricName)),\"(no fabric)\")\n| eval onset_text=coalesce(startTs,startTimestamp,startDate), onset_epoch=tonumber(coalesce(epochStartTs,epochStartTimestamp))\n| eval onset_text=replace(replace(onset_text,\"Z$\",\"+0000\"),\"(?<=[+-][0-9]{2}):(?=[0-9]{2}$)\",\"\")\n| eval onset_epoch=if(onset_epoch>=100000000000,onset_epoch/1000,onset_epoch)\n| eval onset=coalesce(if(onset_epoch>0,onset_epoch,null()),strptime(onset_text,\"%Y-%m-%dT%H:%M:%S.%N%z\"),strptime(onset_text,\"%Y-%m-%dT%H:%M:%S%z\"))\n| eval occurrence_onset=coalesce(tostring(onset),onset_text,\"(unknown)\"),\n    ack_value=lower(trim(tostring(acknowledged))),\n    clear_value=lower(trim(tostring(cleared))),\n    verification_value=upper(replace(trim(coalesce(verificationStatus,verification_status)),\"[[:space:]-]+\",\"_\")),\n    assignee_text=trim(assignee)\n| eval ack_state=case(in(ack_value,\"true\",\"1\"),\"Acknowledged\",in(ack_value,\"false\",\"0\"),\"Unacknowledged\",true(),\"Unknown\"),\n    detection_state=case(in(clear_value,\"true\",\"1\"),\"Cleared\",in(clear_value,\"false\",\"0\"),\"Active\",true(),\"Unknown\"),\n    verification_state=case(verification_value=\"NEW\",\"New\",verification_value=\"IN_PROGRESS\",\"In Progress\",\n        verification_value=\"CLOSED\",\"Closed\",true(),\"Unknown\"),\n    owner_missing=if(isnull(assignee_text) OR len(assignee_text)=0 OR in(lower(assignee_text),\"unassigned\",\"(unassigned)\",\"none\",\"null\"),1,0)\n| eval state_tiebreak=if(detection_state=\"Cleared\",16,0)\n    + case(verification_state=\"Closed\",8,verification_state=\"In Progress\",4,verification_state=\"New\",2,true(),0)\n    + if(ack_state=\"Acknowledged\",1,0)\n| dedup fabric_key anomalyId occurrence_onset sortby -_time -_indextime -state_tiebreak\n| eval severity_label=case(in(lower(trim(tostring(severity))),\"5\",\"critical\"),\"Critical\",in(lower(trim(tostring(severity))),\"4\",\"major\"),\"Major\")\n| where isnotnull(severity_label)\n| eval queue_type=case(verification_state=\"Closed\" AND detection_state=\"Active\",\"exception\",\n    verification_state!=\"Closed\" AND detection_state=\"Active\",\"triage\",\n    verification_state=\"In Progress\" AND detection_state=\"Cleared\",\"triage\")\n| where isnotnull(queue_type)\n| eval age_seconds=now()-onset, sla_min=if(severity_label=\"Critical\",15,30)\n| eval overdue_ack=if(queue_type=\"triage\" AND detection_state=\"Active\" AND ack_state=\"Unacknowledged\"\n    AND age_seconds>=sla_min*60,1,0),\n    owner=if(owner_missing=1,\"Unassigned\",assignee_text),\n    anomaly=coalesce(mnemonicTitle,title,anomalyId)\n| eval sla_status=case(queue_type=\"exception\" OR detection_state=\"Cleared\",\"—\",\n    ack_state=\"Acknowledged\",\"Acknowledged\",ack_state=\"Unknown\" OR isnull(onset) OR age_seconds<0,\"Unknown\",\n    overdue_ack=1,\"Overdue\",true(),\"Within target\"),\n    age_min=if(age_seconds>=0,round(age_seconds/60,1),null()),\n    onset_display=strftime(onset,\"%Y-%m-%d %H:%M:%S %Z\"),\n    last_event=strftime(_time,\"%Y-%m-%d %H:%M:%S %Z\")\n| eval queue_view=case(queue_type=\"exception\",\"exception\",\n    sla_status=\"Within target\",\"within_sla\",sla_status=\"Overdue\",\"overdue\",true(),\"follow_up\"),\n    sla_delta_min=(age_seconds-sla_min*60)/60,\n    severity_rank=if(severity_label=\"Critical\",0,1)\n| where in(queue_view,\"within_sla\",\"overdue\")\n| eval range_start_spec=replace(trim($fc_triage_onset.earliest|s$),\"^rt\",\"\"),\n    range_end_spec=replace(trim($fc_triage_onset.latest|s$),\"^rt\",\"\"), range_now=now()\n| eval range_start=case(\n    in(range_start_spec,\"\",\"0\"),0,\n    range_start_spec=\"now\",range_now,\n    true(),coalesce(tonumber(range_start_spec),relative_time(range_now,range_start_spec))),\n    range_end=case(\n    in(range_end_spec,\"\",\"0\",\"now\"),range_now,\n    true(),coalesce(tonumber(range_end_spec),relative_time(range_now,range_end_spec)))\n| where (isnotnull(onset) AND onset>=range_start AND onset<range_end)\n    OR (isnull(onset) AND range_start=0 AND in(range_end_spec,\"\",\"0\",\"now\"))\n| table queue_view owner_missing verification_state detection_state owner ack_state sla_status severity_label\n    severity_rank anomaly fabricName age_min sla_min sla_delta_min onset_display last_event anomalyId description",
+                "queryParameters": {
+                    "earliest": "0",
+                    "latest": "now"
+                }
+            },
+            "type": "ds.search"
+        },
+        "ds_report_10": {
+            "name": "Latest received periodic telemetry checks",
+            "options": {
+                "query": "index=cisco_nd sourcetype=\"nd:monitoring:telemetry\"\n| spath\n| eval fabric=trim(fabricName), fabric_key=lower(fabric), scope=lower(scope), device=if(scope=\"fabric\",\"—\",trim(switchName)),\n    reported=lower(trim(status))\n| where len(fabric_key)>0 AND len(device)>0 AND in(scope,\"fabric\",\"switch\")\n| eval device_key=lower(device)\n| eventstats max(eval(if(reported=\"ok\",_time,null()))) AS last_ok BY fabric_key scope device_key\n| eventstats max(eval(if(scope=\"fabric\" AND switchInventory=\"complete\",_time,null()))) AS latest_switch_inventory BY fabric_key\n| where scope=\"fabric\" OR isnull(latest_switch_inventory) OR _time>=latest_switch_inventory\n| dedup fabric_key scope device_key sortby -_time -_indextime\n| eval last_check=_time, last_received=_indextime\n| eval age_seconds=now()-last_check\n| eval coverage=case(age_seconds < -60,\"Unknown\",age_seconds>900,\"Stale\",reported=\"ok\",\"OK\",in(reported,\"partial\",\"not_ok\",\"error\"),\"Check\",reported=\"paused\",\"Paused\",true(),\"Unknown\"),\n    age_min=round(age_seconds/60,1)\n| eval detail=case(\n    age_seconds < -60,\"Check timestamp is ahead of the Splunk clock.\",\n    coverage=\"Stale\",\"Expected a recent check. Last report: \".coalesce(detail,reported,\"Unknown\"),\n    true(),coalesce(detail,reported,\"Telemetry status unavailable.\"))\n| eval sort_rank=case(coverage=\"Check\",0,coverage=\"Stale\",1,coverage=\"Unknown\",2,coverage=\"Paused\",3,true(),4)\n| sort 0 +sort_rank +str(fabric) +str(scope) +str(device)\n| table fabric scope device coverage last_check last_ok last_received age_min detail",
+                "queryParameters": {
+                    "earliest": "-30d",
+                    "latest": "now"
+                }
+            },
+            "type": "ds.search"
+        },
+        "ds_report_11": {
+            "name": "Current investigations by onset",
+            "options": {
+                "query": "index=cisco_nd alertType=anomaly anomalyId=*\n| eval fabric_key=coalesce(lower(trim(fabricName)),\"(no fabric)\")\n| eval onset_text=coalesce(startTs,startTimestamp,startDate), onset_epoch=tonumber(coalesce(epochStartTs,epochStartTimestamp))\n| eval onset_text=replace(replace(onset_text,\"Z$\",\"+0000\"),\"(?<=[+-][0-9]{2}):(?=[0-9]{2}$)\",\"\")\n| eval onset_epoch=if(onset_epoch>=100000000000,onset_epoch/1000,onset_epoch)\n| eval onset=coalesce(if(onset_epoch>0,onset_epoch,null()),strptime(onset_text,\"%Y-%m-%dT%H:%M:%S.%N%z\"),strptime(onset_text,\"%Y-%m-%dT%H:%M:%S%z\"))\n| eval occurrence_onset=coalesce(tostring(onset),onset_text,\"(unknown)\"),\n    ack_value=lower(trim(tostring(acknowledged))),\n    clear_value=lower(trim(tostring(cleared))),\n    verification_value=upper(replace(trim(coalesce(verificationStatus,verification_status)),\"[[:space:]-]+\",\"_\")),\n    assignee_text=trim(assignee)\n| eval ack_state=case(in(ack_value,\"true\",\"1\"),\"Acknowledged\",in(ack_value,\"false\",\"0\"),\"Unacknowledged\",true(),\"Unknown\"),\n    detection_state=case(in(clear_value,\"true\",\"1\"),\"Cleared\",in(clear_value,\"false\",\"0\"),\"Active\",true(),\"Unknown\"),\n    verification_state=case(verification_value=\"NEW\",\"New\",verification_value=\"IN_PROGRESS\",\"In Progress\",\n        verification_value=\"CLOSED\",\"Closed\",true(),\"Unknown\"),\n    owner_missing=if(isnull(assignee_text) OR len(assignee_text)=0 OR in(lower(assignee_text),\"unassigned\",\"(unassigned)\",\"none\",\"null\"),1,0)\n| eval state_tiebreak=if(detection_state=\"Cleared\",16,0)\n    + case(verification_state=\"Closed\",8,verification_state=\"In Progress\",4,verification_state=\"New\",2,true(),0)\n    + if(ack_state=\"Acknowledged\",1,0)\n| dedup fabric_key anomalyId occurrence_onset sortby -_time -_indextime -state_tiebreak\n| eval severity_label=case(in(lower(trim(tostring(severity))),\"5\",\"critical\"),\"Critical\",in(lower(trim(tostring(severity))),\"4\",\"major\"),\"Major\")\n| where isnotnull(severity_label)\n| eval queue_type=case(verification_state=\"Closed\" AND detection_state=\"Active\",\"exception\",\n    verification_state!=\"Closed\" AND detection_state=\"Active\",\"triage\",\n    verification_state=\"In Progress\" AND detection_state=\"Cleared\",\"triage\")\n| where isnotnull(queue_type)\n| eval age_seconds=now()-onset, sla_min=if(severity_label=\"Critical\",15,30)\n| eval overdue_ack=if(queue_type=\"triage\" AND detection_state=\"Active\" AND ack_state=\"Unacknowledged\"\n    AND age_seconds>=sla_min*60,1,0),\n    owner=if(owner_missing=1,\"Unassigned\",assignee_text),\n    anomaly=coalesce(mnemonicTitle,title,anomalyId)\n| eval sla_status=case(queue_type=\"exception\" OR detection_state=\"Cleared\",\"—\",\n    ack_state=\"Acknowledged\",\"Acknowledged\",ack_state=\"Unknown\" OR isnull(onset) OR age_seconds<0,\"Unknown\",\n    overdue_ack=1,\"Overdue\",true(),\"Within target\"),\n    age_min=if(age_seconds>=0,round(age_seconds/60,1),null()),\n    onset_display=strftime(onset,\"%Y-%m-%d %H:%M:%S %Z\"),\n    last_event=strftime(_time,\"%Y-%m-%d %H:%M:%S %Z\")\n| eval queue_view=case(queue_type=\"exception\",\"exception\",\n    sla_status=\"Within target\",\"within_sla\",sla_status=\"Overdue\",\"overdue\",true(),\"follow_up\"),\n    sla_delta_min=(age_seconds-sla_min*60)/60,\n    severity_rank=if(severity_label=\"Critical\",0,1)\n| where in(queue_view,\"follow_up\",\"exception\")\n| eval range_start_spec=replace(trim($fc_follow_up_onset.earliest|s$),\"^rt\",\"\"),\n    range_end_spec=replace(trim($fc_follow_up_onset.latest|s$),\"^rt\",\"\"), range_now=now()\n| eval range_start=case(\n    in(range_start_spec,\"\",\"0\"),0,\n    range_start_spec=\"now\",range_now,\n    true(),coalesce(tonumber(range_start_spec),relative_time(range_now,range_start_spec))),\n    range_end=case(\n    in(range_end_spec,\"\",\"0\",\"now\"),range_now,\n    true(),coalesce(tonumber(range_end_spec),relative_time(range_now,range_end_spec)))\n| where (isnotnull(onset) AND onset>=range_start AND onset<range_end)\n    OR (isnull(onset) AND range_start=0 AND in(range_end_spec,\"\",\"0\",\"now\"))\n| table queue_view owner_missing verification_state detection_state owner ack_state sla_status severity_label\n    severity_rank anomaly fabricName age_min sla_min sla_delta_min onset_display last_event anomalyId description",
+                "queryParameters": {
+                    "earliest": "0",
+                    "latest": "now"
+                }
+            },
+            "type": "ds.search"
+        },
+        "ds_report_3": {
+            "name": "Current security advisory exposure",
+            "options": {
+                "query": "index=cisco_nd alertType=advisory securityAdvisoryId=*\n| eval fabric_key=coalesce(lower(trim(fabricName)),\"(no fabric)\"), advisory_key=lower(trim(securityAdvisoryId)),\n    clear_state=lower(trim(tostring(cleared)))\n| eval cleared_priority=if(in(clear_state,\"true\",\"1\"),1,0)\n| dedup advisory_key fabric_key sortby -_time -_indextime -cleared_priority\n| where in(clear_state,\"false\",\"0\")\n| eval cve_list=mvjoin('cveIds{}',\", \"), node_list=mvjoin('nodeNames{}',\", \")\n| sort 0 -num(cvss)\n| table fabricName securityAdvisoryId severity cvss securityStatus compensatingControl cve_list node_list startTs description",
+                "queryParameters": {
+                    "earliest": "0",
+                    "latest": "now"
+                }
+            },
+            "type": "ds.search"
+        },
+        "ds_report_4": {
+            "name": "After-Hours Administrative Changes",
+            "options": {
+                "query": "index=cisco_nd username=*\n| eval action_lc=lower(action)\n| where match(action_lc,\"delete|reload|maintenance|certificate|role|user|deploy|change password|modify\")\n| eval weekday=tonumber(strftime(_time,\"%w\"))\n| eval hour=tonumber(strftime(_time,\"%H\"))\n| where weekday>=1 AND weekday<=5 AND hour>=7 AND hour<19\n| eval audit_resource_type=lower(trim(resourceType))\n| rex field=affectedResource \"(?i)(?:^|/)fabrics/(?<fabric_in_path>[^/?#]+)(?:/|[?#]|$)\"\n| rex field=description \"(?i)\\(\\s*fabric\\s*:\\s*(?<fabric_in_description>[A-Za-z0-9_.-]+)\\s*\\)\"\n| eval recorded_fabric=coalesce(\n    if(len(trim(fabricName))>0,trim(fabricName),null()),\n    if(isnotnull(fabric_in_path),urldecode(fabric_in_path),null()),\n    if(in(audit_resource_type,\"fabric\",\"fabrics\") AND match(trim(affectedResource),\"^[A-Za-z0-9_.-]+$\"),trim(affectedResource),null()),\n    fabric_in_description)\n| rex field=description \"(?i)\\bon\\s+switch\\s+(?<audit_switch>[A-Za-z0-9_.-]+)(?=\\s|\\(|$)\"\n| rex field=affectedResource \"^\\[\\s*(?<audit_anomaly>[A-Za-z0-9_.:-]+)\\s*\\]$\"\n| eval match_key=case(\n    isnotnull(recorded_fabric) OR _time<relative_time(now(),\"-30d\"),null(),\n    in(audit_resource_type,\"anomaly\",\"anomalies\") AND isnotnull(audit_anomaly),\"anomaly:\".lower(audit_anomaly),\n    isnotnull(audit_switch),\"switch:\".lower(audit_switch))\n| append [\n    search index=cisco_nd earliest=-30d latest=now alertType=anomaly fabricName=*\n    | eval observed_fabric=trim(fabricName),\n        switch_keys=mvmap('nodeNames{}',if(len(trim('nodeNames{}'))>0,\"switch:\".lower(trim('nodeNames{}')),null())),\n        anomaly_key=if(len(trim(anomalyId))>0,\"anomaly:\".lower(trim(anomalyId)),null())\n    | where len(observed_fabric)>0\n    | eval match_key=mvappend(switch_keys,anomaly_key)\n    | fields match_key observed_fabric\n    | mvexpand match_key\n    | stats values(observed_fabric) AS observed_fabrics BY match_key\n]\n| eventstats values(observed_fabrics) AS matching_fabrics BY match_key\n| where isnotnull(username)\n| eval fabricName=coalesce(recorded_fabric,if(mvcount(matching_fabrics)=1,mvindex(matching_fabrics,0).\" (matched)\",null()),\"Not recorded\")\n| table _time username clientIP fabricName action affectedResource description\n| sort 0 -_time",
+                "queryParameters": {
+                    "earliest": "$fc_time_4.earliest$",
+                    "latest": "$fc_time_4.latest$"
+                }
+            },
+            "type": "ds.search"
+        },
+        "ds_report_5": {
+            "name": "Recurring and Flapping Anomalies",
+            "options": {
+                "query": "index=cisco_nd alertType=anomaly\n| eval object_names=mvjoin('anomalyObjectsList{}.name',\", \")\n| eval object_ids=mvjoin('anomalyObjectsList{}.identifier',\", \")\n| eval node_list=mvjoin('nodeNames{}',\", \")\n| eval object_names=if(len(trim(replace(coalesce(object_names,\"\"),\",\",\"\")))>0,object_names,null())\n| eval object_ids=if(len(trim(replace(coalesce(object_ids,\"\"),\",\",\"\")))>0,object_ids,null())\n| eval node_list=if(len(trim(replace(coalesce(node_list,\"\"),\",\",\"\")))>0,node_list,null())\n| eval object=case(\n    isnotnull(object_names),object_names,\n    isnotnull(object_ids),object_ids,\n    isnotnull(node_list),node_list,\n    isnotnull(resourceName) AND len(trim(resourceName))>0,resourceName,\n    isnotnull(entityName) AND len(trim(entityName))>0,entityName,\n    true(),\"(unknown)\"\n  ) \n| eval object=replace(object,\"^[, ]+|[, ]+$\",\"\")\n| eval object_source=case(\n    isnotnull(object_names),\"object name\",\n    isnotnull(object_ids),\"object identifier\",\n    isnotnull(node_list),\"node name\",\n    isnotnull(resourceName) AND len(trim(resourceName))>0,\"resourceName\",\n    isnotnull(entityName) AND len(trim(entityName))>0,\"entityName\",\n    true(),\"unknown\"\n  )\n| eval fabric=if(isnull(fabricName) OR len(trim(fabricName))=0,\"(no fabric)\",fabricName)\n| sort 0 -_time\n| dedup anomalyId startTs\n| stats dc(startTs) AS distinct_start_times\n    dc(anomalyId) AS distinct_anomaly_ids\n    values(severity) AS severities\n    latest(description) AS example_description\n    BY fabric mnemonicTitle object object_source\n| where distinct_start_times>=3\n| sort 0 -distinct_start_times\n| fields - object_source",
+                "queryParameters": {
+                    "earliest": "$fc_time_5.earliest$",
+                    "latest": "$fc_time_5.latest$"
+                }
+            },
+            "type": "ds.search"
+        },
+        "ds_report_7": {
+            "name": "Response and Resolution Performance",
+            "options": {
+                "query": "index=cisco_nd alertType=anomaly\n| sort 0 -_time\n| dedup anomalyId startTs\n| eval start_epoch=strptime(startTs,\"%Y-%m-%dT%H:%M:%S.%3NZ\")\n| eval ack_epoch=if(isnotnull(ackTs) AND len(ackTs)>0,strptime(ackTs,\"%Y-%m-%dT%H:%M:%S.%3NZ\"),null())\n| eval clear_epoch=if(isnotnull(clearTs) AND len(clearTs)>0,strptime(clearTs,\"%Y-%m-%dT%H:%M:%S.%3NZ\"),null())\n| eval mtta_min=if(ack_epoch>=start_epoch,(ack_epoch-start_epoch)/60,null())\n| eval mttr_min=if(clear_epoch>=start_epoch,(clear_epoch-start_epoch)/60,null())\n| stats count AS occurrences\n    count(eval(lower(tostring(acknowledged))=\"true\")) AS acknowledged_count\n    count(eval(lower(tostring(cleared))=\"true\")) AS cleared_count\n    avg(mtta_min) AS avg_mtta_min perc95(mtta_min) AS p95_mtta_min\n    avg(mttr_min) AS avg_mttr_min perc95(mttr_min) AS p95_mttr_min\n    BY fabricName severity category\n| eval acknowledgement_rate_pct=round(100*acknowledged_count/occurrences,1)\n| eval clear_rate_pct=round(100*cleared_count/occurrences,1)\n| table fabricName severity category occurrences acknowledged_count acknowledgement_rate_pct cleared_count clear_rate_pct avg_mtta_min p95_mtta_min avg_mttr_min p95_mttr_min\n| sort fabricName severity category",
+                "queryParameters": {
+                    "earliest": "$fc_time_7.earliest$",
+                    "latest": "$fc_time_7.latest$"
+                }
+            },
+            "type": "ds.search"
+        },
+        "ds_report_8": {
+            "name": "Severe Anomalies After Fabric Changes",
+            "options": {
+                "query": "index=cisco_nd\n| eval record_time=_time,\n    alert_type=lower(trim(alertType)),\n    severity_label=case(in(lower(tostring(severity)),\"4\",\"major\"),\"major\",in(lower(tostring(severity)),\"5\",\"critical\"),\"critical\"),\n    resource_type=lower(trim(resourceType)),\n    action_name=lower(trim(action)),\n    explicit_fabric=trim(fabricName)\n| eval event_kind=case(alert_type=\"anomaly\",\"anomaly\",alert_type=\"advisory\",\"other\",\n    len(trim(username))>0 AND len(action_name)>0,\"audit\",true(),\"other\")\n| eval eligible_anomaly=if(event_kind=\"anomaly\" AND isnotnull(severity_label) AND len(trim(anomalyId))>0,1,0),\n    eligible_change=if(event_kind=\"audit\"\n        AND match(action_name,\"^(create|update|modify|deploy|delete|reload|maintenance)([[:space:]_-]|$)\")\n        AND NOT match(coalesce(resource_type,\"\"),\"anomal(y|ies)|advisor(y|ies)\"),1,0),\n    fabric=if(event_kind=\"audit\" AND len(coalesce(explicit_fabric,\"\"))=0 AND in(resource_type,\"fabric\",\"fabrics\"),\n        trim(affectedResource),explicit_fabric)\n| eval fabric_key=lower(fabric)\n| eval event_timestamp=case(event_kind=\"anomaly\",coalesce(startTs,startTimestamp,startDate),event_kind=\"audit\",creationTime)\n| eval event_timestamp=replace(replace(event_timestamp,\"Z$\",\"+0000\"),\"(?<=[+-][0-9]{2}):(?=[0-9]{2}$)\",\"\")\n| eval parsed_time=coalesce(strptime(event_timestamp,\"%Y-%m-%dT%H:%M:%S.%3N%z\"),strptime(event_timestamp,\"%Y-%m-%dT%H:%M:%S%z\")),\n    anomaly_epoch=tonumber(coalesce(epochStartTs,epochStartTimestamp))\n| eval anomaly_epoch=if(anomaly_epoch>=100000000000,anomaly_epoch/1000,anomaly_epoch)\n| eval correlation_time=case(event_kind=\"anomaly\",coalesce(if(anomaly_epoch>0,anomaly_epoch,null()),parsed_time),\n    event_kind=\"audit\",coalesce(parsed_time,record_time))\n| eval ready=if((eligible_anomaly=1 OR eligible_change=1) AND len(fabric_key)>0 AND isnotnull(correlation_time),1,0)\n| where ready=1\n| eval _time=correlation_time\n| eval event_order=if(event_kind=\"anomaly\",0,1),\n    audit_id=coalesce(id,traceId,\"\"),\n    audit_client=coalesce(clientIp,clientIP)\n| eval change_evidence=if(event_kind=\"audit\",json_object(\n    \"time\",_time,\"id\",audit_id,\"trace\",coalesce(traceId,\"\"),\"user\",username,\n    \"action\",action,\"client\",coalesce(audit_client,\"\"),\"resource\",coalesce(affectedResource,\"\"),\n    \"description\",coalesce(description,\"\")),null())\n| sort 0 +_time, +event_order, +record_time, +str(audit_id)\n| streamstats time_window=31m last(change_evidence) AS preceding_change BY fabric_key\n| where event_kind=\"anomaly\"\n| eval change_epoch=tonumber(json_extract(preceding_change,\"time\"))\n| eval gap_seconds=round(_time-change_epoch,6)\n| where gap_seconds>0 AND gap_seconds<=1800\n| dedup fabric_key anomalyId _time sortby -record_time\n| eval occurrence_key=fabric_key.\"|\".anomalyId.\"|\".printf(\"%.3f\",_time),\n    anomaly_time=strftime(_time,\"%Y-%m-%d %H:%M:%S.%3N %z\"),\n    change_time=strftime(change_epoch,\"%Y-%m-%d %H:%M:%S.%3N %z\"),\n    change_user=json_extract(preceding_change,\"user\"),\n    change_action=json_extract(preceding_change,\"action\"),\n    change_resource=json_extract(preceding_change,\"resource\"),\n    change_client=json_extract(preceding_change,\"client\"),\n    change_description=json_extract(preceding_change,\"description\"),\n    change_audit_id=json_extract(preceding_change,\"id\"),\n    change_trace_id=json_extract(preceding_change,\"trace\"),\n    anomaly_title=coalesce(mnemonicTitle,title),\n    anomaly_description=description\n| sort 0 -_time, +str(anomalyId)\n| table anomaly_time fabric severity_label anomalyId anomaly_title category gap_seconds change_time change_user change_action change_resource change_client change_audit_id change_trace_id change_description anomaly_description occurrence_key",
+                "queryParameters": {
+                    "earliest": "$fc_time_8.earliest$",
+                    "latest": "$fc_time_8.latest$"
+                }
+            },
+            "type": "ds.search"
+        },
+        "ds_report_9": {
+            "name": "Cross-fabric bursts",
+            "options": {
+                "query": "index=cisco_nd alertType=anomaly fabricName=* anomalyId=*\n| eval severity_label=case(in(lower(tostring(severity)),\"5\",\"critical\"),\"critical\",in(lower(tostring(severity)),\"4\",\"major\"),\"major\"),\n    fabric_key=lower(trim(fabricName)), anomaly_title=trim(coalesce(mnemonicTitle,title)), anomaly_type=lower(anomaly_title)\n| where isnotnull(severity_label) AND len(fabric_key)>0 AND len(anomaly_type)>0\n| eval onset_text=coalesce(startTs,startTimestamp,startDate), onset_epoch=tonumber(coalesce(epochStartTs,epochStartTimestamp))\n| eval onset_text=replace(replace(onset_text,\"Z$\",\"+0000\"),\"(?<=[+-][0-9]{2}):(?=[0-9]{2}$)\",\"\")\n| eval onset_epoch=if(onset_epoch>=100000000000,onset_epoch/1000,onset_epoch)\n| eval onset=coalesce(if(onset_epoch>0,onset_epoch,null()),strptime(onset_text,\"%Y-%m-%dT%H:%M:%S.%N%z\"),strptime(onset_text,\"%Y-%m-%dT%H:%M:%S%z\"))\n| addinfo\n| where isnotnull(onset) AND onset>=info_min_time AND onset<=info_max_time\n| eval affected_nodes=mvmap('nodeNames{}',fabric_key.\"/\".'nodeNames{}')\n| dedup fabric_key anomalyId onset sortby -_time -_indextime\n| eval _time=onset, occurrence_key=fabric_key.\"|\".anomalyId.\"|\".tostring(onset)\n| fields _time anomaly_type anomaly_title fabric_key affected_nodes anomalyId occurrence_key severity_label\n| sort 0 +_time +str(occurrence_key)\n| streamstats time_window=10m\n    min(_time) AS window_start\n    values(fabric_key) AS window_fabrics\n    values(affected_nodes) AS window_nodes\n    values(anomalyId) AS window_ids\n    values(occurrence_key) AS window_occurrences\n    count(eval(severity_label=\"critical\")) AS window_critical\n    BY anomaly_type\n| where mvcount(window_fabrics)>=2\n| streamstats current=f last(_time) AS prior_window_end BY anomaly_type\n| eval starts_burst=if(isnull(prior_window_end) OR window_start>prior_window_end,1,0)\n| streamstats sum(starts_burst) AS burst_number BY anomaly_type\n| stats min(window_start) AS first_onset max(_time) AS last_onset\n    values(window_fabrics) AS fabrics values(window_nodes) AS nodes values(window_ids) AS anomaly_ids\n    dc(window_occurrences) AS occurrences max(window_critical) AS critical_in_window latest(anomaly_title) AS anomaly_title\n    BY anomaly_type burst_number\n| eval peak_severity=if(critical_in_window>0,\"Critical\",\"Major\")\n| sort 0 -last_onset +str(anomaly_type)\n| table first_onset last_onset anomaly_title peak_severity fabrics nodes anomaly_ids occurrences",
+                "queryParameters": {
+                    "earliest": "$fc_time_9.earliest$",
+                    "latest": "$fc_time_9.latest$"
+                }
+            },
+            "type": "ds.search"
+        },
+        "ds_summary_1": {
+            "name": "Summary: acknowledgement SLA",
+            "options": {
+                "extend": "ds_report_1",
+                "query": "| stats\n    count(eval(queue_view=\"within_sla\")) AS within_sla\n    count(eval(queue_view=\"overdue\")) AS sla_breaches\n    count(eval(in(queue_view,\"within_sla\",\"overdue\") AND owner_missing=1)) AS unassigned"
+            },
+            "type": "ds.chain"
+        },
+        "ds_summary_10": {
+            "name": "Summary: periodic check feed",
+            "options": {
+                "extend": "ds_report_10",
+                "query": "| stats count AS observed_checks max(last_check) AS newest_check\n| eval feed_status=case(observed_checks=0,\"No checks received\",\n    newest_check>now()+60,\"Check clock\",now()-newest_check>900,\"Stale\",true(),\"Receiving\")\n| table feed_status"
+            },
+            "type": "ds.chain"
+        },
+        "ds_summary_3": {
+            "name": "Summary: Advisory exposure",
+            "options": {
+                "extend": "ds_report_3",
+                "query": "| stats dc(securityAdvisoryId) AS advisories dc(fabricName) AS fabrics count(eval(lower(securityStatus)=\"active\")) AS active_exposures"
+            },
+            "type": "ds.chain"
+        },
+        "ds_summary_4": {
+            "name": "Summary: After-hours changes",
+            "options": {
+                "extend": "ds_report_4",
+                "query": "| stats count AS changes dc(username) AS operators dc(action) AS actions"
+            },
+            "type": "ds.chain"
+        },
+        "ds_summary_5": {
+            "name": "Summary: Recurring anomalies",
+            "options": {
+                "extend": "ds_report_5",
+                "query": "| stats count AS groups dc(fabric) AS fabrics max(distinct_start_times) AS peak | fillnull value=0 peak"
+            },
+            "type": "ds.chain"
+        },
+        "ds_summary_7": {
+            "name": "Summary: Response performance",
+            "options": {
+                "extend": "ds_report_7",
+                "query": "| stats sum(occurrences) AS total sum(acknowledged_count) AS ack sum(cleared_count) AS cleared | fillnull value=0 total ack cleared"
+            },
+            "type": "ds.chain"
+        },
+        "ds_summary_8": {
+            "name": "Summary: Change correlation",
+            "options": {
+                "extend": "ds_report_8",
+                "query": "| stats count AS pairs dc(fabric) AS fabrics median(gap_seconds) AS gap | eval gap=round(gap/60,1)"
+            },
+            "type": "ds.chain"
+        },
+        "ds_summary_9": {
+            "name": "Summary: incident bursts",
+            "options": {
+                "extend": "ds_report_9",
+                "query": "| stats count AS bursts count(eval(peak_severity=\"Critical\")) AS critical dc(fabrics) AS fabrics"
+            },
+            "type": "ds.chain"
+        },
+        "ds_table_1": {
+            "name": "Details: unacknowledged within SLA",
+            "options": {
+                "extend": "ds_report_1",
+                "query": "| where queue_view=\"within_sla\"\n| sort 0 -sla_delta_min +severity_rank\n| eval delta_display=round(-sla_delta_min,2)\n| rename severity_label AS \"Severity\", anomaly AS \"Anomaly\", fabricName AS \"Fabric\",\n    owner AS \"Assigned to\", verification_state AS \"Verification\", age_min AS \"Age (min)\",\n    sla_min AS \"Ack target (min)\", delta_display AS \"Min remaining\",\n    onset_display AS \"Onset\", anomalyId AS \"Anomaly ID\", description AS \"Details\"\n| table \"Severity\" \"Anomaly\" \"Fabric\" \"Min remaining\" \"Age (min)\" \"Ack target (min)\"\n    \"Assigned to\" \"Verification\" \"Onset\" \"Anomaly ID\" \"Details\""
+            },
+            "type": "ds.chain"
+        },
+        "ds_table_10": {
+            "name": "Details: monitoring coverage",
+            "options": {
+                "extend": "ds_report_10",
+                "query": "| eval last_check=strftime(last_check,\"%Y-%m-%d %H:%M:%S %Z\"), last_ok=strftime(last_ok,\"%Y-%m-%d %H:%M:%S %Z\"),\n    last_received=strftime(last_received,\"%Y-%m-%d %H:%M:%S %Z\")\n| rename fabric AS \"Fabric\", scope AS \"Scope\", device AS \"Switch\", coverage AS \"Coverage\",\n    last_check AS \"Last check\", last_ok AS \"Last OK check\", last_received AS \"Last received\",\n    age_min AS \"Age (min)\", detail AS \"Detail\"\n| table \"Fabric\" \"Scope\" \"Switch\" \"Coverage\" \"Last check\" \"Last OK check\" \"Last received\" \"Age (min)\" \"Detail\""
+            },
+            "type": "ds.chain"
+        },
+        "ds_table_3": {
+            "name": "Details: Advisory exposure",
+            "options": {
+                "extend": "ds_report_3",
+                "query": "| eval cvss=round(tonumber(cvss),1), severity=case(severity=5,\"Critical\",severity=4,\"Major\",true(),tostring(severity)), startTs=if(match(startTs,\"Z$\"),replace(substr(startTs,1,19),\"T\",\" \").\" UTC\",startTs) | rename cvss AS \"CVSS\", securityStatus AS \"Status\", fabricName AS \"Fabric\", securityAdvisoryId AS \"Advisory ID\", cve_list AS \"CVEs\", node_list AS \"Affected nodes\", severity AS \"Severity\", compensatingControl AS \"Compensating control\", startTs AS \"First raised\", description AS \"Description\" | table \"CVSS\" \"Status\" \"Fabric\" \"Advisory ID\" \"CVEs\" \"Affected nodes\" \"Severity\" \"Compensating control\" \"First raised\" \"Description\""
+            },
+            "type": "ds.chain"
+        },
+        "ds_table_4": {
+            "name": "Details: After-hours changes",
+            "options": {
+                "extend": "ds_report_4",
+                "query": "| eval _time=strftime(_time,\"%Y-%m-%d %H:%M:%S %Z\") | rename _time AS \"Time\", username AS \"Operator\", clientIP AS \"Client IP\", fabricName AS \"Fabric\", action AS \"Action\", affectedResource AS \"Resource\", description AS \"Details\" | table \"Time\" \"Operator\" \"Action\" \"Resource\" \"Fabric\" \"Details\" \"Client IP\""
+            },
+            "type": "ds.chain"
+        },
+        "ds_table_5": {
+            "name": "Details: Recurring anomalies",
+            "options": {
+                "extend": "ds_report_5",
+                "query": "| rename fabric AS \"Fabric\", mnemonicTitle AS \"Anomaly\", object AS \"Object\", distinct_start_times AS \"Distinct starts\", distinct_anomaly_ids AS \"Distinct IDs\", severities AS \"Severities\", example_description AS \"Example detail\" | table \"Fabric\" \"Anomaly\" \"Object\" \"Distinct starts\" \"Distinct IDs\" \"Severities\" \"Example detail\""
+            },
+            "type": "ds.chain"
+        },
+        "ds_table_7": {
+            "name": "Details: Response performance",
+            "options": {
+                "extend": "ds_report_7",
+                "query": "| rename fabricName AS \"Fabric\", severity AS \"Severity\", category AS \"Category\", occurrences AS \"Occurrences\", acknowledged_count AS \"Acknowledged\", acknowledgement_rate_pct AS \"Acknowledged (%)\", cleared_count AS \"Cleared\", clear_rate_pct AS \"Cleared (%)\", avg_mtta_min AS \"Avg ack (min)\", p95_mtta_min AS \"P95 ack (min)\", avg_mttr_min AS \"Avg resolve (min)\", p95_mttr_min AS \"P95 resolve (min)\" | table \"Fabric\" \"Severity\" \"Category\" \"Occurrences\" \"Acknowledged\" \"Acknowledged (%)\" \"Cleared\" \"Cleared (%)\" \"Avg ack (min)\" \"P95 ack (min)\" \"Avg resolve (min)\" \"P95 resolve (min)\""
+            },
+            "type": "ds.chain"
+        },
+        "ds_table_8": {
+            "name": "Details: Change correlation",
+            "options": {
+                "extend": "ds_report_8",
+                "query": "| eval gap_minutes=round(gap_seconds/60,2) | rename anomaly_time AS \"Anomaly onset\", fabric AS \"Fabric\", severity_label AS \"Severity\", anomalyId AS \"Anomaly ID\", anomaly_title AS \"Anomaly\", category AS \"Category\", gap_minutes AS \"Gap (min)\", change_time AS \"Change time\", change_user AS \"Operator\", change_action AS \"Action\", change_resource AS \"Changed resource\", change_client AS \"Client IP\", change_audit_id AS \"Audit ID\", change_trace_id AS \"Trace ID\", change_description AS \"Change detail\", anomaly_description AS \"Anomaly detail\", occurrence_key AS \"Occurrence key\" | table \"Fabric\" \"Severity\" \"Anomaly\" \"Gap (min)\" \"Anomaly onset\" \"Change time\" \"Action\" \"Operator\" \"Change detail\" \"Changed resource\" \"Anomaly detail\" \"Client IP\" \"Audit ID\" \"Trace ID\" \"Category\" \"Anomaly ID\" \"Occurrence key\""
+            },
+            "type": "ds.chain"
+        },
+        "ds_table_9": {
+            "name": "Details: incident bursts",
+            "options": {
+                "extend": "ds_report_9",
+                "query": "| eval first_onset=strftime(first_onset,\"%Y-%m-%d %H:%M:%S %Z\"), last_onset=strftime(last_onset,\"%Y-%m-%d %H:%M:%S %Z\"),\n    fabrics=mvjoin(fabrics,\", \"), nodes=mvjoin(nodes,\", \"),\n    anomaly_ids=mvjoin(mvfilter(match(anomaly_ids,\"^[A-Za-z0-9_.:/~-]+$\")),\", \")\n| rename first_onset AS \"First onset\", last_onset AS \"Last onset\", anomaly_title AS \"Anomaly type\",\n    peak_severity AS \"Peak severity\", fabrics AS \"Fabrics\", nodes AS \"Affected nodes\",\n    anomaly_ids AS \"Anomaly IDs\", occurrences AS \"Occurrences\"\n| table \"First onset\" \"Last onset\" \"Anomaly type\" \"Peak severity\" \"Fabrics\" \"Occurrences\" \"Affected nodes\" \"Anomaly IDs\""
+            },
+            "type": "ds.chain"
+        },
+        "ds_triage_exceptions": {
+            "name": "Details: closed anomalies still active",
+            "options": {
+                "extend": "ds_report_11",
+                "query": "| where queue_view=\"exception\"\n| sort 0 +severity_rank -age_min\n| rename severity_label AS \"Severity\", anomaly AS \"Anomaly\", fabricName AS \"Fabric\",\n    owner AS \"Assigned to\", ack_state AS \"Acknowledgement\", age_min AS \"Age (min)\",\n    onset_display AS \"Onset\", last_event AS \"Last event\", anomalyId AS \"Anomaly ID\", description AS \"Details\"\n| table \"Severity\" \"Anomaly\" \"Fabric\" \"Onset\" \"Assigned to\" \"Age (min)\" \"Acknowledgement\" \"Last event\" \"Anomaly ID\" \"Details\""
+            },
+            "type": "ds.chain"
+        },
+        "ds_triage_follow_up": {
+            "name": "Details: investigation follow-up",
+            "options": {
+                "extend": "ds_report_11",
+                "query": "| where queue_view=\"follow_up\"\n| sort 0 -owner_missing +severity_rank -age_min\n| rename severity_label AS \"Severity\", anomaly AS \"Anomaly\", fabricName AS \"Fabric\",\n    owner AS \"Assigned to\", verification_state AS \"Verification\", detection_state AS \"Detection\",\n    ack_state AS \"Acknowledgement\", sla_status AS \"Ack SLA\", sla_min AS \"Ack target (min)\",\n    age_min AS \"Age (min)\", onset_display AS \"Onset\", last_event AS \"Last event\",\n    anomalyId AS \"Anomaly ID\", description AS \"Details\"\n| table \"Severity\" \"Anomaly\" \"Fabric\" \"Onset\" \"Assigned to\" \"Verification\" \"Detection\" \"Ack SLA\" \"Age (min)\"\n    \"Acknowledgement\" \"Ack target (min)\" \"Last event\" \"Anomaly ID\" \"Details\""
+            },
+            "type": "ds.chain"
+        },
+        "ds_triage_follow_up_summary": {
+            "name": "Summary: investigation follow-up",
+            "options": {
+                "extend": "ds_report_11",
+                "query": "| stats\n    count(eval(queue_view=\"follow_up\" AND verification_state=\"In Progress\")) AS in_progress\n    count(eval(queue_view=\"follow_up\" AND owner_missing=1)) AS unassigned\n    count(eval(queue_view=\"exception\")) AS closed_active"
+            },
+            "type": "ds.chain"
+        },
+        "ds_triage_overdue": {
+            "name": "Details: unacknowledged past SLA",
+            "options": {
+                "extend": "ds_report_1",
+                "query": "| where queue_view=\"overdue\"\n| sort 0 +severity_rank -sla_delta_min\n| eval delta_display=round(sla_delta_min,2)\n| rename severity_label AS \"Severity\", anomaly AS \"Anomaly\", fabricName AS \"Fabric\",\n    owner AS \"Assigned to\", verification_state AS \"Verification\", age_min AS \"Age (min)\",\n    sla_min AS \"Ack target (min)\", delta_display AS \"Min overdue\",\n    onset_display AS \"Onset\", anomalyId AS \"Anomaly ID\", description AS \"Details\"\n| table \"Severity\" \"Anomaly\" \"Fabric\" \"Min overdue\" \"Age (min)\" \"Ack target (min)\"\n    \"Assigned to\" \"Verification\" \"Onset\" \"Anomaly ID\" \"Details\""
+            },
+            "type": "ds.chain"
+        }
+    },
+    "layout": {
+        "globalInputs": [],
+        "layoutDefinitions": {
+            "layout_fc_1": {
+                "options": {
+                    "backgroundColor": "#F0F5F3",
+                    "display": "auto",
+                    "height": 1500,
+                    "width": 1440
+                },
+                "structure": [
+                    {
+                        "item": "viz_1_head",
+                        "position": {
+                            "h": 150,
+                            "w": 1392,
+                            "x": 24,
+                            "y": 20
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_1_logo",
+                        "position": {
+                            "h": 76,
+                            "w": 76,
+                            "x": 51,
+                            "y": 56
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_1_company",
+                        "position": {
+                            "h": 36,
+                            "w": 760,
+                            "x": 148,
+                            "y": 36
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_1_title",
+                        "position": {
+                            "h": 60,
+                            "w": 671,
+                            "x": 147,
+                            "y": 63
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_1_intro",
+                        "position": {
+                            "h": 36,
+                            "w": 1054,
+                            "x": 148,
+                            "y": 121
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_1_sla",
+                        "position": {
+                            "h": 60,
+                            "w": 150,
+                            "x": 830,
+                            "y": 60
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_1_report",
+                        "position": {
+                            "h": 38,
+                            "w": 210,
+                            "x": 1178,
+                            "y": 75
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "input_fc_time_1",
+                        "position": {
+                            "h": 68,
+                            "w": 306,
+                            "x": 24,
+                            "y": 184
+                        },
+                        "type": "input"
+                    },
+                    {
+                        "item": "viz_1_metric0",
+                        "position": {
+                            "h": 108,
+                            "w": 454,
+                            "x": 24,
+                            "y": 268
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_1_metric1",
+                        "position": {
+                            "h": 108,
+                            "w": 454,
+                            "x": 493,
+                            "y": 268
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_1_metric2",
+                        "position": {
+                            "h": 108,
+                            "w": 454,
+                            "x": 962,
+                            "y": 268
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_1_table",
+                        "position": {
+                            "h": 345,
+                            "w": 1392,
+                            "x": 24,
+                            "y": 400
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_1_overdue",
+                        "position": {
+                            "h": 581,
+                            "w": 1392,
+                            "x": 24,
+                            "y": 769
+                        },
+                        "type": "block"
+                    }
+                ],
+                "type": "absolute"
+            },
+            "layout_fc_10": {
+                "options": {
+                    "backgroundColor": "#F0F5F3",
+                    "display": "auto",
+                    "height": 1120,
+                    "width": 1440
+                },
+                "structure": [
+                    {
+                        "item": "viz_10_head",
+                        "position": {
+                            "h": 150,
+                            "w": 1392,
+                            "x": 24,
+                            "y": 20
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_10_logo",
+                        "position": {
+                            "h": 76,
+                            "w": 76,
+                            "x": 51,
+                            "y": 56
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_10_company",
+                        "position": {
+                            "h": 36,
+                            "w": 760,
+                            "x": 148,
+                            "y": 36
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_10_title",
+                        "position": {
+                            "h": 60,
+                            "w": 1055,
+                            "x": 147,
+                            "y": 63
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_10_intro",
+                        "position": {
+                            "h": 36,
+                            "w": 1054,
+                            "x": 148,
+                            "y": 121
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_10_report",
+                        "position": {
+                            "h": 38,
+                            "w": 186,
+                            "x": 1202,
+                            "y": 75
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_10_metric0",
+                        "position": {
+                            "h": 108,
+                            "w": 336,
+                            "x": 24,
+                            "y": 184
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_10_metric1",
+                        "position": {
+                            "h": 108,
+                            "w": 336,
+                            "x": 376,
+                            "y": 184
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_10_metric2",
+                        "position": {
+                            "h": 108,
+                            "w": 336,
+                            "x": 728,
+                            "y": 184
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_10_metric3",
+                        "position": {
+                            "h": 108,
+                            "w": 336,
+                            "x": 1080,
+                            "y": 184
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_10_issues",
+                        "position": {
+                            "h": 416,
+                            "w": 1392,
+                            "x": 24,
+                            "y": 316
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_10_table",
+                        "position": {
+                            "h": 340,
+                            "w": 1392,
+                            "x": 24,
+                            "y": 756
+                        },
+                        "type": "block"
+                    }
+                ],
+                "type": "absolute"
+            },
+            "layout_fc_11": {
+                "options": {
+                    "backgroundColor": "#F0F5F3",
+                    "display": "auto",
+                    "height": 1312,
+                    "width": 1440
+                },
+                "structure": [
+                    {
+                        "item": "viz_11_head",
+                        "position": {
+                            "h": 150,
+                            "w": 1392,
+                            "x": 24,
+                            "y": 20
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_11_logo",
+                        "position": {
+                            "h": 76,
+                            "w": 76,
+                            "x": 51,
+                            "y": 56
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_11_company",
+                        "position": {
+                            "h": 36,
+                            "w": 760,
+                            "x": 148,
+                            "y": 36
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_11_title",
+                        "position": {
+                            "h": 60,
+                            "w": 1055,
+                            "x": 147,
+                            "y": 63
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_11_intro",
+                        "position": {
+                            "h": 36,
+                            "w": 1054,
+                            "x": 148,
+                            "y": 121
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "input_fc_time_11",
+                        "position": {
+                            "h": 68,
+                            "w": 306,
+                            "x": 24,
+                            "y": 184
+                        },
+                        "type": "input"
+                    },
+                    {
+                        "item": "viz_11_metric0",
+                        "position": {
+                            "h": 108,
+                            "w": 454,
+                            "x": 24,
+                            "y": 268
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_11_metric1",
+                        "position": {
+                            "h": 108,
+                            "w": 454,
+                            "x": 493,
+                            "y": 268
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_11_metric2",
+                        "position": {
+                            "h": 108,
+                            "w": 454,
+                            "x": 962,
+                            "y": 268
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_11_report",
+                        "position": {
+                            "h": 38,
+                            "w": 1392,
+                            "x": 24,
+                            "y": 388
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_11_table",
+                        "position": {
+                            "h": 512,
+                            "w": 1392,
+                            "x": 24,
+                            "y": 432
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_11_exceptions",
+                        "position": {
+                            "h": 320,
+                            "w": 1392,
+                            "x": 24,
+                            "y": 968
+                        },
+                        "type": "block"
+                    }
+                ],
+                "type": "absolute"
+            },
+            "layout_fc_12": {
+                "options": {
+                    "backgroundColor": "#F0F5F3",
+                    "display": "auto",
+                    "height": 1190,
+                    "width": 1440
+                },
+                "structure": [
+                    {
+                        "item": "viz_12_head",
+                        "position": {
+                            "h": 150,
+                            "w": 1392,
+                            "x": 24,
+                            "y": 20
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_12_logo",
+                        "position": {
+                            "h": 76,
+                            "w": 76,
+                            "x": 51,
+                            "y": 56
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_12_company",
+                        "position": {
+                            "h": 36,
+                            "w": 760,
+                            "x": 148,
+                            "y": 36
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_12_title",
+                        "position": {
+                            "h": 60,
+                            "w": 1055,
+                            "x": 147,
+                            "y": 63
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_12_intro",
+                        "position": {
+                            "h": 36,
+                            "w": 1054,
+                            "x": 148,
+                            "y": 121
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_12_report",
+                        "position": {
+                            "h": 38,
+                            "w": 186,
+                            "x": 1202,
+                            "y": 75
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "input_fc_time_12",
+                        "position": {
+                            "h": 68,
+                            "w": 306,
+                            "x": 24,
+                            "y": 184
+                        },
+                        "type": "input"
+                    },
+                    {
+                        "item": "viz_12_actions",
+                        "position": {
+                            "h": 380,
+                            "w": 900,
+                            "x": 24,
+                            "y": 268
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_12_owners",
+                        "position": {
+                            "h": 380,
+                            "w": 468,
+                            "x": 948,
+                            "y": 268
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "input_fc_operator_reset",
+                        "position": {
+                            "h": 36,
+                            "w": 220,
+                            "x": 1196,
+                            "y": 666
+                        },
+                        "type": "input"
+                    },
+                    {
+                        "item": "viz_12_details",
+                        "position": {
+                            "h": 448,
+                            "w": 1392,
+                            "x": 24,
+                            "y": 718
+                        },
+                        "type": "block"
+                    }
+                ],
+                "type": "absolute"
+            },
+            "layout_fc_3": {
+                "options": {
+                    "backgroundColor": "#F0F5F3",
+                    "display": "auto",
+                    "height": 852,
+                    "width": 1440
+                },
+                "structure": [
+                    {
+                        "item": "viz_3_head",
+                        "position": {
+                            "h": 150,
+                            "w": 1392,
+                            "x": 24,
+                            "y": 20
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_3_logo",
+                        "position": {
+                            "h": 76,
+                            "w": 76,
+                            "x": 51,
+                            "y": 56
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_3_company",
+                        "position": {
+                            "h": 36,
+                            "w": 760,
+                            "x": 148,
+                            "y": 36
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_3_title",
+                        "position": {
+                            "h": 60,
+                            "w": 1055,
+                            "x": 147,
+                            "y": 63
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_3_intro",
+                        "position": {
+                            "h": 36,
+                            "w": 1054,
+                            "x": 148,
+                            "y": 121
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_3_report",
+                        "position": {
+                            "h": 38,
+                            "w": 186,
+                            "x": 1202,
+                            "y": 75
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_3_metric0",
+                        "position": {
+                            "h": 108,
+                            "w": 454,
+                            "x": 24,
+                            "y": 184
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_3_metric1",
+                        "position": {
+                            "h": 108,
+                            "w": 454,
+                            "x": 493,
+                            "y": 184
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_3_metric2",
+                        "position": {
+                            "h": 108,
+                            "w": 454,
+                            "x": 962,
+                            "y": 184
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_3_table",
+                        "position": {
+                            "h": 512,
+                            "w": 1392,
+                            "x": 24,
+                            "y": 316
+                        },
+                        "type": "block"
+                    }
+                ],
+                "type": "absolute"
+            },
+            "layout_fc_4": {
+                "options": {
+                    "backgroundColor": "#F0F5F3",
+                    "display": "auto",
+                    "height": 1166,
+                    "width": 1440
+                },
+                "structure": [
+                    {
+                        "item": "viz_4_head",
+                        "position": {
+                            "h": 150,
+                            "w": 1392,
+                            "x": 24,
+                            "y": 20
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_4_logo",
+                        "position": {
+                            "h": 76,
+                            "w": 76,
+                            "x": 51,
+                            "y": 56
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_4_company",
+                        "position": {
+                            "h": 36,
+                            "w": 760,
+                            "x": 148,
+                            "y": 36
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_4_title",
+                        "position": {
+                            "h": 60,
+                            "w": 1055,
+                            "x": 147,
+                            "y": 63
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_4_intro",
+                        "position": {
+                            "h": 36,
+                            "w": 1054,
+                            "x": 148,
+                            "y": 121
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_4_report",
+                        "position": {
+                            "h": 38,
+                            "w": 186,
+                            "x": 1202,
+                            "y": 75
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "input_fc_time_4",
+                        "position": {
+                            "h": 68,
+                            "w": 306,
+                            "x": 24,
+                            "y": 184
+                        },
+                        "type": "input"
+                    },
+                    {
+                        "item": "viz_4_metric0",
+                        "position": {
+                            "h": 108,
+                            "w": 454,
+                            "x": 24,
+                            "y": 268
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_4_metric1",
+                        "position": {
+                            "h": 108,
+                            "w": 454,
+                            "x": 493,
+                            "y": 268
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_4_metric2",
+                        "position": {
+                            "h": 108,
+                            "w": 454,
+                            "x": 962,
+                            "y": 268
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_4_table",
+                        "position": {
+                            "h": 476,
+                            "w": 1392,
+                            "x": 24,
+                            "y": 666
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_4_chart",
+                        "position": {
+                            "h": 244,
+                            "w": 1392,
+                            "x": 24,
+                            "y": 400
+                        },
+                        "type": "block"
+                    }
+                ],
+                "type": "absolute"
+            },
+            "layout_fc_5": {
+                "options": {
+                    "backgroundColor": "#F0F5F3",
+                    "display": "auto",
+                    "height": 1166,
+                    "width": 1440
+                },
+                "structure": [
+                    {
+                        "item": "viz_5_head",
+                        "position": {
+                            "h": 150,
+                            "w": 1392,
+                            "x": 24,
+                            "y": 20
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_5_logo",
+                        "position": {
+                            "h": 76,
+                            "w": 76,
+                            "x": 51,
+                            "y": 56
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_5_company",
+                        "position": {
+                            "h": 36,
+                            "w": 760,
+                            "x": 148,
+                            "y": 36
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_5_title",
+                        "position": {
+                            "h": 60,
+                            "w": 1055,
+                            "x": 147,
+                            "y": 63
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_5_intro",
+                        "position": {
+                            "h": 36,
+                            "w": 1054,
+                            "x": 148,
+                            "y": 121
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_5_report",
+                        "position": {
+                            "h": 38,
+                            "w": 186,
+                            "x": 1202,
+                            "y": 75
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "input_fc_time_5",
+                        "position": {
+                            "h": 68,
+                            "w": 306,
+                            "x": 24,
+                            "y": 184
+                        },
+                        "type": "input"
+                    },
+                    {
+                        "item": "viz_5_metric0",
+                        "position": {
+                            "h": 108,
+                            "w": 454,
+                            "x": 24,
+                            "y": 268
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_5_metric1",
+                        "position": {
+                            "h": 108,
+                            "w": 454,
+                            "x": 493,
+                            "y": 268
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_5_metric2",
+                        "position": {
+                            "h": 108,
+                            "w": 454,
+                            "x": 962,
+                            "y": 268
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_5_table",
+                        "position": {
+                            "h": 476,
+                            "w": 1392,
+                            "x": 24,
+                            "y": 666
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_5_chart",
+                        "position": {
+                            "h": 244,
+                            "w": 1392,
+                            "x": 24,
+                            "y": 400
+                        },
+                        "type": "block"
+                    }
+                ],
+                "type": "absolute"
+            },
+            "layout_fc_7": {
+                "options": {
+                    "backgroundColor": "#F0F5F3",
+                    "display": "auto",
+                    "height": 1166,
+                    "width": 1440
+                },
+                "structure": [
+                    {
+                        "item": "viz_7_head",
+                        "position": {
+                            "h": 150,
+                            "w": 1392,
+                            "x": 24,
+                            "y": 20
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_7_logo",
+                        "position": {
+                            "h": 76,
+                            "w": 76,
+                            "x": 51,
+                            "y": 56
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_7_company",
+                        "position": {
+                            "h": 36,
+                            "w": 760,
+                            "x": 148,
+                            "y": 36
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_7_title",
+                        "position": {
+                            "h": 60,
+                            "w": 1055,
+                            "x": 147,
+                            "y": 63
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_7_intro",
+                        "position": {
+                            "h": 36,
+                            "w": 1054,
+                            "x": 148,
+                            "y": 121
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_7_report",
+                        "position": {
+                            "h": 38,
+                            "w": 186,
+                            "x": 1202,
+                            "y": 75
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "input_fc_time_7",
+                        "position": {
+                            "h": 68,
+                            "w": 306,
+                            "x": 24,
+                            "y": 184
+                        },
+                        "type": "input"
+                    },
+                    {
+                        "item": "viz_7_metric0",
+                        "position": {
+                            "h": 108,
+                            "w": 454,
+                            "x": 24,
+                            "y": 268
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_7_metric1",
+                        "position": {
+                            "h": 108,
+                            "w": 454,
+                            "x": 493,
+                            "y": 268
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_7_metric2",
+                        "position": {
+                            "h": 108,
+                            "w": 454,
+                            "x": 962,
+                            "y": 268
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_7_table",
+                        "position": {
+                            "h": 476,
+                            "w": 1392,
+                            "x": 24,
+                            "y": 666
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_7_chart",
+                        "position": {
+                            "h": 244,
+                            "w": 1392,
+                            "x": 24,
+                            "y": 400
+                        },
+                        "type": "block"
+                    }
+                ],
+                "type": "absolute"
+            },
+            "layout_fc_8": {
+                "options": {
+                    "backgroundColor": "#F0F5F3",
+                    "display": "auto",
+                    "height": 976,
+                    "width": 1440
+                },
+                "structure": [
+                    {
+                        "item": "viz_8_head",
+                        "position": {
+                            "h": 150,
+                            "w": 1392,
+                            "x": 24,
+                            "y": 20
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_8_logo",
+                        "position": {
+                            "h": 76,
+                            "w": 76,
+                            "x": 51,
+                            "y": 56
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_8_company",
+                        "position": {
+                            "h": 36,
+                            "w": 760,
+                            "x": 148,
+                            "y": 36
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_8_title",
+                        "position": {
+                            "h": 60,
+                            "w": 1055,
+                            "x": 147,
+                            "y": 63
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_8_intro",
+                        "position": {
+                            "h": 36,
+                            "w": 1054,
+                            "x": 148,
+                            "y": 121
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_8_report",
+                        "position": {
+                            "h": 38,
+                            "w": 186,
+                            "x": 1202,
+                            "y": 75
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "input_fc_time_8",
+                        "position": {
+                            "h": 68,
+                            "w": 306,
+                            "x": 24,
+                            "y": 184
+                        },
+                        "type": "input"
+                    },
+                    {
+                        "item": "viz_8_metric0",
+                        "position": {
+                            "h": 108,
+                            "w": 454,
+                            "x": 24,
+                            "y": 268
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_8_metric1",
+                        "position": {
+                            "h": 108,
+                            "w": 454,
+                            "x": 493,
+                            "y": 268
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_8_metric2",
+                        "position": {
+                            "h": 108,
+                            "w": 454,
+                            "x": 962,
+                            "y": 268
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_8_legend_anomaly",
+                        "position": {
+                            "h": 40,
+                            "w": 420,
+                            "x": 24,
+                            "y": 388
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_8_legend_audit",
+                        "position": {
+                            "h": 40,
+                            "w": 614,
+                            "x": 456,
+                            "y": 388
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_8_legend_match",
+                        "position": {
+                            "h": 40,
+                            "w": 334,
+                            "x": 1082,
+                            "y": 388
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_8_table",
+                        "position": {
+                            "h": 512,
+                            "w": 1392,
+                            "x": 24,
+                            "y": 440
+                        },
+                        "type": "block"
+                    }
+                ],
+                "type": "absolute"
+            },
+            "layout_fc_9": {
+                "options": {
+                    "backgroundColor": "#F0F5F3",
+                    "display": "auto",
+                    "height": 936,
+                    "width": 1440
+                },
+                "structure": [
+                    {
+                        "item": "viz_9_head",
+                        "position": {
+                            "h": 150,
+                            "w": 1392,
+                            "x": 24,
+                            "y": 20
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_9_logo",
+                        "position": {
+                            "h": 76,
+                            "w": 76,
+                            "x": 51,
+                            "y": 56
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_9_company",
+                        "position": {
+                            "h": 36,
+                            "w": 760,
+                            "x": 148,
+                            "y": 36
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_9_title",
+                        "position": {
+                            "h": 60,
+                            "w": 1055,
+                            "x": 147,
+                            "y": 63
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_9_intro",
+                        "position": {
+                            "h": 36,
+                            "w": 1054,
+                            "x": 148,
+                            "y": 121
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_9_report",
+                        "position": {
+                            "h": 38,
+                            "w": 186,
+                            "x": 1202,
+                            "y": 75
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "input_fc_time_9",
+                        "position": {
+                            "h": 68,
+                            "w": 306,
+                            "x": 24,
+                            "y": 184
+                        },
+                        "type": "input"
+                    },
+                    {
+                        "item": "viz_9_metric0",
+                        "position": {
+                            "h": 108,
+                            "w": 454,
+                            "x": 24,
+                            "y": 268
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_9_metric1",
+                        "position": {
+                            "h": 108,
+                            "w": 454,
+                            "x": 493,
+                            "y": 268
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_9_metric2",
+                        "position": {
+                            "h": 108,
+                            "w": 454,
+                            "x": 962,
+                            "y": 268
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_9_table",
+                        "position": {
+                            "h": 512,
+                            "w": 1392,
+                            "x": 24,
+                            "y": 400
+                        },
+                        "type": "block"
+                    }
+                ],
+                "type": "absolute"
+            }
+        },
+        "options": {},
+        "tabs": {
+            "items": [
+                {
+                    "label": "Anomaly triage",
+                    "layoutId": "layout_fc_1"
+                },
+                {
+                    "label": "Investigation follow-up",
+                    "layoutId": "layout_fc_11"
+                },
+                {
+                    "label": "Advisories",
+                    "layoutId": "layout_fc_3"
+                },
+                {
+                    "label": "Changes during PRD",
+                    "layoutId": "layout_fc_4"
+                },
+                {
+                    "label": "Recurrence",
+                    "layoutId": "layout_fc_5"
+                },
+                {
+                    "label": "Response",
+                    "layoutId": "layout_fc_7"
+                },
+                {
+                    "label": "Operator activity",
+                    "layoutId": "layout_fc_12"
+                },
+                {
+                    "label": "Change audit",
+                    "layoutId": "layout_fc_8"
+                },
+                {
+                    "label": "Incident bursts",
+                    "layoutId": "layout_fc_9"
+                },
+                {
+                    "label": "Monitoring coverage",
+                    "layoutId": "layout_fc_10"
+                }
+            ],
+            "options": {
+                "barPosition": "top",
+                "showTabBar": true
+            }
+        }
+    }
+}{}
